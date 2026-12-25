@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mes Jeux</title>
+<style>
+  /* ===================================================================
+     OPTIMISÉ GENIO MAX : écran 7" ~1024x600 paysage, navigateur ancien.
+     Tailles en vmin, pas de CSS récent risqué, jouable sans voix ni son.
+     =================================================================== */
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent;
+      -webkit-user-select:none; user-select:none; }
+  html, body { height:100%; width:100%; overflow:hidden; }
+  body {
+    font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;
+    color:#2b2250; background:#8fb8ff;
+    background:linear-gradient(160deg,#7ad0ff 0%,#a78bfa 55%,#ff9ecf 100%);
+    -webkit-touch-callout:none; touch-action:manipulation;
+  }
+  .screen { position:absolute; top:0; left:0; right:0; bottom:0; display:none; }
+  .screen.active { display:block; }
+
+  .topbar { position:absolute; top:1.5vmin; left:1.5vmin; right:1.5vmin; height:9vmin;
+            display:flex; align-items:center; justify-content:space-between; }
+  .btn-home { width:9vmin; height:9vmin; border:0; border-radius:2.5vmin; background:#fff;
+              box-shadow:0 0.8vmin 0 #d9c7ff; font-size:4.6vmin; cursor:pointer; }
+  .btn-home:active { box-shadow:0 0 0 #d9c7ff; }
+  .stars { background:#fff; border-radius:3vmin; padding:1vmin 3vmin; font-size:4.4vmin;
+           font-weight:bold; color:#b8860b; box-shadow:0 0.8vmin 0 #ffe08a; }
+
+  #home { text-align:center; }
+  .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0;
+               display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .title { font-size:7.5vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; }
+  .subtitle { font-size:3.2vmin; color:#fff; margin-top:0.6vmin; margin-bottom:3vmin; }
+  .menu { display:flex; justify-content:center; flex-wrap:wrap; max-width:96vw; }
+  .card { width:21vw; max-width:210px; margin:1vmin 1vw; border:0; border-radius:3.5vmin;
+          padding:2.4vmin 1vmin; cursor:pointer; color:#fff; box-shadow:0 1.2vmin 0 rgba(0,0,0,.18);
+          text-align:center; }
+  .card:active { box-shadow:0 0.4vmin 0 rgba(0,0,0,.18); }
+  .card .emoji { font-size:11vmin; line-height:1; }
+  .card .label { display:block; margin-top:0.8vmin; font-size:3vmin; font-weight:bold; }
+  .c1 { background:linear-gradient(160deg,#ff8a5c,#ff5e7e); }
+  .c2 { background:linear-gradient(160deg,#4fd1c5,#2a9d8f); }
+  .c3 { background:linear-gradient(160deg,#c084fc,#7c3aed); }
+  .c4 { background:linear-gradient(160deg,#5b9dff,#2b5bd7); }
+
+  .play { position:absolute; top:12vmin; left:2vmin; right:2vmin; bottom:2vmin;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .instruction { background:#fff; border-radius:3vmin; padding:1.4vmin 3.2vmin; font-size:4.2vmin;
+                 font-weight:bold; box-shadow:0 1vmin 0 rgba(0,0,0,.12); text-align:center;
+                 margin-bottom:2.2vmin; cursor:pointer; }
+
+  .grid3 { width:100%; max-width:80vmin; }
+  .grow { display:flex; justify-content:center; }
+  .tile { width:22vmin; height:22vmin; margin:1vmin; border:0; border-radius:4vmin; background:#fff;
+          font-size:12vmin; line-height:1; box-shadow:0 1.2vmin 0 rgba(0,0,0,.12); cursor:pointer; }
+  .tile:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.12); }
+  .pop { -webkit-animation:pop .5s ease; animation:pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.25) rotate(-6deg)} 100%{transform:scale(1)} }
+  @-webkit-keyframes pop { 0%{-webkit-transform:scale(1)} 40%{-webkit-transform:scale(1.25) rotate(-6deg)} 100%{-webkit-transform:scale(1)} }
+
+  .objects { background:rgba(255,255,255,.55); border-radius:4vmin; padding:2.2vmin; margin-bottom:2.2vmin;
+             min-height:15vmin; max-width:84vmin; text-align:center; }
+  .objects span { font-size:9vmin; margin:0.6vmin; display:inline-block; }
+  .numrow { display:flex; justify-content:center; }
+  .numbtn { width:15vmin; height:15vmin; margin:0 1.6vmin; border:0; border-radius:3.5vmin;
+            font-size:7vmin; font-weight:bold; color:#fff; cursor:pointer;
+            background:linear-gradient(160deg,#ffb347,#ff7b00); box-shadow:0 1.2vmin 0 rgba(0,0,0,.15); }
+  .numbtn:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.15); }
+
+  .colwrap { width:100%; max-width:60vmin; }
+  .colrow { display:flex; justify-content:center; }
+  .colorblob { width:27vmin; height:20vmin; margin:1.3vmin; border:0.9vmin solid #fff;
+               border-radius:4vmin; cursor:pointer; box-shadow:0 1.2vmin 0 rgba(0,0,0,.18); }
+  .colorblob:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
+
+  /* --- jeu de moto --- */
+  .road { position:relative; width:100%; max-width:82vmin; height:56vmin; background:#4a4a52;
+          border-radius:3.5vmin; overflow:hidden; border:0.8vmin solid #333; }
+  .lane-line { position:absolute; top:0; bottom:0; width:0.6vmin; background:repeating-linear-gradient(
+               to bottom,#f4d35e 0,#f4d35e 4vmin,transparent 4vmin,transparent 8vmin); }
+  .rider { position:absolute; bottom:1.5vmin; font-size:11vmin; line-height:1;
+           -webkit-transform:translateX(-50%); transform:translateX(-50%);
+           -webkit-transition:left .12s; transition:left .12s; }
+  .item { position:absolute; font-size:9vmin; line-height:1;
+          -webkit-transform:translateX(-50%); transform:translateX(-50%); }
+  .controls { display:flex; justify-content:center; margin-top:2vmin; }
+  .ctrlbtn { width:22vmin; height:13vmin; margin:0 2.5vmin; border:0; border-radius:3.5vmin;
+             font-size:7vmin; color:#fff; cursor:pointer;
+             background:linear-gradient(160deg,#5b9dff,#2b5bd7); box-shadow:0 1.2vmin 0 rgba(0,0,0,.18); }
+  .ctrlbtn:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
+
+  .wrong { -webkit-animation:shake .4s; animation:shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-1.5vmin)} 75%{transform:translateX(1.5vmin)} }
+  @-webkit-keyframes shake { 0%,100%{-webkit-transform:translateX(0)} 25%{-webkit-transform:translateX(-1.5vmin)} 75%{-webkit-transform:translateX(1.5vmin)} }
+
+  #fx { position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; overflow:hidden; z-index:50; }
+  .confetti { position:absolute; top:-6vmin; font-size:5vmin; -webkit-animation:fall 1.5s linear forwards; animation:fall 1.5s linear forwards; }
+  @keyframes fall { to { transform:translateY(120vh) rotate(540deg); opacity:0; } }
+  @-webkit-keyframes fall { to { -webkit-transform:translateY(120vh) rotate(540deg); opacity:0; } }
+</style>
+</head>
+<body>
+
+<section id="home" class="screen active">
+  <div class="home-wrap">
+    <div class="title">Mes Jeux 🎮</div>
+    <div class="subtitle">Choisis un jeu !</div>
+    <div class="menu">
+      <button class="card c1" onclick="openGame('animaux')"><span class="emoji">🐶</span><span class="label">Animaux</span></button>
+      <button class="card c2" onclick="openGame('compter')"><span class="emoji">🔢</span><span class="label">Compter</span></button>
+      <button class="card c3" onclick="openGame('couleurs')"><span class="emoji">🎨</span><span class="label">Couleurs</span></button>
+      <button class="card c4" onclick="openGame('moto')"><span class="emoji">🏍️</span><span class="label">Moto</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="btn-home" onclick="goHome()">🏠</button>
+    <div class="stars">⭐ <span id="starCount">0</span></div>
+  </div>
+  <div class="play" id="playArea"></div>
+</section>
+
+<div id="fx"></div>
+
+<script>
+/* MES JEUX — prototype pour enfant ~5 ans. Optimisé Genio MAX.
+   Tout jouable sans voix ni son (bonus si le navigateur les gère). */
+
+var stars = 0;
+var motoTimer = null;
+
+/* ---- Voix FR (bonus) ---- */
+var frVoice = null, hasTTS = ('speechSynthesis' in window);
+function pickVoice(){ try { var vs = speechSynthesis.getVoices();
+  for (var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('fr')===0){frVoice=vs[i];return;} }
+  if(vs.length) frVoice=vs[0]; } catch(e){} }
+if (hasTTS){ pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch(e){} }
+function say(t){ if(!hasTTS) return; try {
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t); u.lang='fr-FR';
+  if(frVoice) u.voice=frVoice; u.rate=0.9; u.pitch=1.15; speechSynthesis.speak(u);
+} catch(e){} }
+
+/* ---- Sons (bonus) ---- */
+var actx = null, AC = window.AudioContext || window.webkitAudioContext;
+function audio(){ if(!AC) return null; try { if(!actx) actx=new AC(); if(actx.state==='suspended') actx.resume(); return actx; } catch(e){ return null; } }
+function tone(freq,start,dur,type,vol){ var a=audio(); if(!a) return; try {
+  var o=a.createOscillator(), g=a.createGain(); o.type=type||'sine'; o.frequency.value=freq;
+  o.connect(g); g.connect(a.destination); var t=a.currentTime+start; vol=vol||0.25;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.start(t); o.stop(t+dur+0.05);
+} catch(e){} }
+function sndGood(){ tone(523,0,.15,'triangle'); tone(659,.12,.15,'triangle'); tone(784,.24,.25,'triangle'); }
+function sndOops(){ tone(300,0,.18,'sine',.18); tone(220,.14,.22,'sine',.18); }
+
+/* ---- Récompenses ---- */
+function addStar(){ stars++; document.getElementById('starCount').innerHTML = stars; }
+function confetti(){ var fx=document.getElementById('fx');
+  var bits=['🎉','⭐','✨','🌟','🎊','💛','💙','💜'];
+  for(var i=0;i<20;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
+    c.innerHTML=bits[Math.floor(Math.random()*bits.length)];
+    c.style.left=(Math.random()*100)+'vw'; c.style.fontSize=(4+Math.random()*4)+'vmin';
+    fx.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); },1700); })(); } }
+var BRAVOS=['Bravo !','Super !','Génial !','Trop fort !','Oui !','Magnifique !'];
+function praise(){ addStar(); sndGood(); confetti(); say(BRAVOS[Math.floor(Math.random()*BRAVOS.length)]); }
+function encourage(){ sndOops(); say('Essaie encore !'); }
+
+/* ---- Navigation ---- */
+function stopLoops(){ if(motoTimer){ clearInterval(motoTimer); motoTimer=null; } document.onkeydown=null; }
+function show(id){ var s=document.querySelectorAll('.screen');
+  for(var i=0;i<s.length;i++) s[i].className='screen';
+  document.getElementById(id).className='screen active'; }
+function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); }
+function openGame(w){ stopLoops(); audio(); show('game');
+  if(w==='animaux') buildAnimaux(); if(w==='compter') buildCompter();
+  if(w==='couleurs') buildCouleurs(); if(w==='moto') buildMoto(); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function rand(n){ return Math.floor(Math.random()*n); }
+
+/* ---- JEU 1 : ANIMAUX ---- */
+var ANIMAUX=[['🐶','le chien'],['🐱','le chat'],['🐮','la vache'],['🐷','le cochon'],
+  ['🐸','la grenouille'],['🦁','le lion'],['🐘','l\u2019éléphant'],['🐔','la poule'],
+  ['🐴','le cheval'],['🐰','le lapin'],['🐻','l\u2019ours'],['🐧','le pingouin']];
+function buildAnimaux(){
+  var choix=shuffle(ANIMAUX.slice()).slice(0,9);
+  var h='<div class="instruction" id="ins">🔊 Touche un animal !</div><div class="grid3">';
+  for(var r=0;r<3;r++){ h+='<div class="grow">';
+    for(var c=0;c<3;c++){ var a=choix[r*3+c]; h+='<button class="tile" data-n="'+a[1]+'">'+a[0]+'</button>'; }
+    h+='</div>'; }
+  h+='</div>';
+  var area=document.getElementById('playArea'); area.innerHTML=h;
+  document.getElementById('ins').onclick=function(){ say('Touche un animal !'); };
+  var tiles=area.getElementsByClassName('tile');
+  for(var i=0;i<tiles.length;i++){ tiles[i].onclick=function(){
+    this.className='tile'; var self=this; setTimeout(function(){ self.className='tile pop'; },0);
+    addStar(); sndGood(); say(this.getAttribute('data-n')); }; }
+  say('Touche un animal !');
+}
+
+/* ---- JEU 2 : COMPTER (1 à 5) ---- */
+var OBJETS=['🍎','🎈','⭐','🐟','🍌','🌸','🚗','🍓'];
+function buildCompter(){
+  var n=1+rand(5), obj=OBJETS[rand(OBJETS.length)];
+  var set=[n]; while(set.length<3){ var x=1+rand(5); if(set.indexOf(x)<0) set.push(x); }
+  shuffle(set);
+  var o=''; for(var i=0;i<n;i++) o+='<span>'+obj+'</span>';
+  var b=''; for(var k=0;k<set.length;k++) b+='<button class="numbtn" data-v="'+set[k]+'">'+set[k]+'</button>';
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Combien y en a-t-il ?</div>'
+    +'<div class="objects">'+o+'</div><div class="numrow">'+b+'</div>';
+  document.getElementById('ins').onclick=function(){ say('Combien y en a-t-il ?'); };
+  var btns=area.getElementsByClassName('numbtn');
+  for(var j=0;j<btns.length;j++){ btns[j].onclick=function(){
+    if(parseInt(this.getAttribute('data-v'),10)===n){ praise(); setTimeout(buildCompter,1600); }
+    else { var self=this; this.className='numbtn wrong'; encourage();
+      setTimeout(function(){ self.className='numbtn'; },400); } }; }
+  say('Combien y en a-t-il ?');
+}
+
+/* ---- JEU 3 : COULEURS ---- */
+var COULEURS=[['rouge','#e63946'],['bleu','#1d7fe0'],['vert','#2fb344'],['jaune','#ffd60a'],
+  ['orange','#ff7b00'],['violet','#8e44ad'],['rose','#ff6fb5'],['marron','#8b5a2b']];
+function buildCouleurs(){
+  var choix=shuffle(COULEURS.slice()).slice(0,4);
+  var cible=choix[rand(choix.length)];
+  var rows='';
+  for(var r=0;r<2;r++){ rows+='<div class="colrow">';
+    for(var c=0;c<2;c++){ var col=choix[r*2+c];
+      rows+='<button class="colorblob" data-c="'+col[0]+'" style="background:'+col[1]+'"></button>'; }
+    rows+='</div>'; }
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Touche le '
+    +'<span style="color:'+cible[1]+'">'+cible[0]+'</span></div><div class="colwrap">'+rows+'</div>';
+  document.getElementById('ins').onclick=function(){ say('Touche le '+cible[0]); };
+  var blobs=area.getElementsByClassName('colorblob');
+  for(var i=0;i<blobs.length;i++){ blobs[i].onclick=function(){
+    if(this.getAttribute('data-c')===cible[0]){ praise(); setTimeout(buildCouleurs,1600); }
+    else { var self=this; this.className='colorblob wrong'; encourage();
+      setTimeout(function(){ self.className='colorblob'; },400); } }; }
+  say('Touche le '+cible[0]);
+}
+
+/* ---- JEU 4 : MOTO (conduire, attraper les ⭐, éviter les 🚧) ---- */
+function buildMoto(){
+  var lanes=[22,50,78];   // positions des 3 voies en %
+  var lane=1;             // voie du milieu au départ
+  var items=[];           // {el, lane, y, type, done}
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Conduis la moto ! Attrape les ⭐</div>'
+    +'<div class="road" id="road">'
+    +'<div class="lane-line" style="left:36%"></div><div class="lane-line" style="left:64%"></div>'
+    +'<div class="rider" id="rider">🏍️</div></div>'
+    +'<div class="controls">'
+    +'<button class="ctrlbtn" id="btnL">◀</button>'
+    +'<button class="ctrlbtn" id="btnR">▶</button></div>';
+  var road=document.getElementById('road');
+  var rider=document.getElementById('rider');
+  function place(){ rider.style.left=lanes[lane]+'%'; }
+  place();
+  function left(){ if(lane>0){ lane--; place(); } }
+  function right(){ if(lane<2){ lane++; place(); } }
+  document.getElementById('btnL').onclick=left;
+  document.getElementById('btnR').onclick=right;
+  document.onkeydown=function(e){ var k=e.keyCode||e.which;
+    if(k===37) left(); else if(k===39) right(); };
+  road.onclick=function(e){ var r=road.getBoundingClientRect();
+    if(e.clientX < r.left + r.width/2) left(); else right(); };
+  say('Conduis la moto ! Attrape les étoiles.');
+
+  var spawn=0;
+  if(motoTimer) clearInterval(motoTimer);
+  motoTimer=setInterval(function(){
+    for(var i=items.length-1;i>=0;i--){
+      var it=items[i]; it.y+=3.5; it.el.style.top=it.y+'%';
+      if(!it.done && it.y>76 && it.y<93 && it.lane===lane){
+        it.done=true;
+        if(it.type==='star'){ addStar(); sndGood(); }
+        else { sndOops(); road.className='road wrong';
+          (function(rd){ setTimeout(function(){ rd.className='road'; },400); })(road); }
+        if(it.el.parentNode) it.el.parentNode.removeChild(it.el); items.splice(i,1); continue;
+      }
+      if(it.y>112){ if(it.el.parentNode) it.el.parentNode.removeChild(it.el); items.splice(i,1); }
+    }
+    spawn++;
+    if(spawn>=13){ spawn=0;
+      var ln=rand(3), type=(Math.random()<0.72)?'star':'cone';
+      var el=document.createElement('div'); el.className='item';
+      el.innerHTML=(type==='star')?'⭐':'🚧';
+      el.style.left=lanes[ln]+'%'; el.style.top='-8%';
+      road.appendChild(el);
+      items.push({el:el,lane:ln,y:-8,type:type,done:false});
+    }
+  },60);
+}
+</script>
+</body>
+</html>
