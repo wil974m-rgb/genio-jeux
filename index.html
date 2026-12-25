@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mes Jeux</title>
 <style>
-  /* ===================================================================
-     OPTIMISÉ GENIO MAX : écran 7" ~1024x600 paysage, navigateur ancien.
+  /* OPTIMISÉ GENIO MAX : écran 7", navigateur ancien.
      Tailles en vmin, pas de CSS récent risqué, jouable sans voix ni son.
-     =================================================================== */
+     Boucles de jeu allégées (setTimeout auto-planifié) pour rester réactif. */
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent;
       -webkit-user-select:none; user-select:none; }
   html, body { height:100%; width:100%; overflow:hidden; }
@@ -32,23 +31,27 @@
   #home { text-align:center; }
   .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0;
                display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .title { font-size:7.5vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; }
-  .subtitle { font-size:3.2vmin; color:#fff; margin-top:0.6vmin; margin-bottom:3vmin; }
-  .menu { display:flex; justify-content:center; flex-wrap:wrap; max-width:96vw; }
-  .card { width:21vw; max-width:210px; margin:1vmin 1vw; border:0; border-radius:3.5vmin;
-          padding:2.4vmin 1vmin; cursor:pointer; color:#fff; box-shadow:0 1.2vmin 0 rgba(0,0,0,.18);
+  .title { font-size:7vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; }
+  .subtitle { font-size:3vmin; color:#fff; margin-top:0.5vmin; margin-bottom:2.5vmin; }
+  .menu { display:flex; justify-content:center; flex-wrap:wrap; max-width:94vw; }
+  .card { width:20vw; max-width:180px; margin:1vmin 1vw; border:0; border-radius:3.2vmin;
+          padding:2vmin 1vmin; cursor:pointer; color:#fff; box-shadow:0 1.1vmin 0 rgba(0,0,0,.18);
           text-align:center; }
-  .card:active { box-shadow:0 0.4vmin 0 rgba(0,0,0,.18); }
-  .card .emoji { font-size:11vmin; line-height:1; }
-  .card .label { display:block; margin-top:0.8vmin; font-size:3vmin; font-weight:bold; }
+  .card:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
+  .card .emoji { font-size:9vmin; line-height:1; }
+  .card .label { display:block; margin-top:0.6vmin; font-size:2.7vmin; font-weight:bold; }
   .c1 { background:linear-gradient(160deg,#ff8a5c,#ff5e7e); }
   .c2 { background:linear-gradient(160deg,#4fd1c5,#2a9d8f); }
   .c3 { background:linear-gradient(160deg,#c084fc,#7c3aed); }
   .c4 { background:linear-gradient(160deg,#5b9dff,#2b5bd7); }
+  .c5 { background:linear-gradient(160deg,#ff6b6b,#c0392b); }
+  .c6 { background:linear-gradient(160deg,#f6c445,#e67e22); }
+  .c7 { background:linear-gradient(160deg,#2ecc71,#148f4b); }
+  .c8 { background:linear-gradient(160deg,#9b7bff,#5b3bd0); }
 
   .play { position:absolute; top:12vmin; left:2vmin; right:2vmin; bottom:2vmin;
           display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .instruction { background:#fff; border-radius:3vmin; padding:1.4vmin 3.2vmin; font-size:4.2vmin;
+  .instruction { background:#fff; border-radius:3vmin; padding:1.4vmin 3.2vmin; font-size:4vmin;
                  font-weight:bold; box-shadow:0 1vmin 0 rgba(0,0,0,.12); text-align:center;
                  margin-bottom:2.2vmin; cursor:pointer; }
 
@@ -76,13 +79,14 @@
                border-radius:4vmin; cursor:pointer; box-shadow:0 1.2vmin 0 rgba(0,0,0,.18); }
   .colorblob:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
 
-  /* --- jeu de moto --- */
-  .road { position:relative; width:100%; max-width:82vmin; height:56vmin; background:#4a4a52;
+  /* --- conduite (moto / voiture) --- */
+  .road { position:relative; width:100%; max-width:82vmin; height:54vmin; background:#4a4a52;
           border-radius:3.5vmin; overflow:hidden; border:0.8vmin solid #333; }
   .lane-line { position:absolute; top:0; bottom:0; width:0.6vmin; background:repeating-linear-gradient(
                to bottom,#f4d35e 0,#f4d35e 4vmin,transparent 4vmin,transparent 8vmin); }
+  /* héros tourné nez vers le haut (l'émoji est de profil au départ) */
   .rider { position:absolute; bottom:1.5vmin; font-size:11vmin; line-height:1;
-           -webkit-transform:translateX(-50%); transform:translateX(-50%);
+           -webkit-transform:translateX(-50%) rotate(90deg); transform:translateX(-50%) rotate(90deg);
            -webkit-transition:left .12s; transition:left .12s; }
   .item { position:absolute; font-size:9vmin; line-height:1;
           -webkit-transform:translateX(-50%); transform:translateX(-50%); }
@@ -91,6 +95,26 @@
              font-size:7vmin; color:#fff; cursor:pointer;
              background:linear-gradient(160deg,#5b9dff,#2b5bd7); box-shadow:0 1.2vmin 0 rgba(0,0,0,.18); }
   .ctrlbtn:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
+
+  /* --- memory / paires --- */
+  .memrow { display:flex; justify-content:center; }
+  .memcard { width:18vmin; height:18vmin; margin:1vmin; border:0; border-radius:3vmin;
+             font-size:10vmin; line-height:1; cursor:pointer; box-shadow:0 1vmin 0 rgba(0,0,0,.15);
+             background:linear-gradient(160deg,#7c8cff,#4b5bd6); color:#fff; }
+  .memcard.up { background:#fff; }
+  .memcard.done { background:#bde7c0; }
+  .memcard:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.15); }
+
+  /* --- piano --- */
+  .piano { display:flex; justify-content:center; flex-wrap:nowrap; }
+  .key { width:11vmin; height:34vmin; margin:0 0.5vmin; border:0; border-radius:0 0 2.5vmin 2.5vmin;
+         cursor:pointer; box-shadow:0 1.2vmin 0 rgba(0,0,0,.25); }
+  .key:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.25); -webkit-transform:translateY(0.9vmin); transform:translateY(0.9vmin); }
+
+  /* --- tape la taupe --- */
+  .hole { width:22vmin; height:22vmin; margin:1vmin; border-radius:50%; background:#7a5a33;
+          display:inline-flex; align-items:center; justify-content:center; font-size:13vmin;
+          line-height:1; cursor:pointer; box-shadow:inset 0 2.5vmin 3vmin rgba(0,0,0,.45); }
 
   .wrong { -webkit-animation:shake .4s; animation:shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-1.5vmin)} 75%{transform:translateX(1.5vmin)} }
@@ -113,6 +137,10 @@
       <button class="card c2" onclick="openGame('compter')"><span class="emoji">🔢</span><span class="label">Compter</span></button>
       <button class="card c3" onclick="openGame('couleurs')"><span class="emoji">🎨</span><span class="label">Couleurs</span></button>
       <button class="card c4" onclick="openGame('moto')"><span class="emoji">🏍️</span><span class="label">Moto</span></button>
+      <button class="card c5" onclick="openGame('voiture')"><span class="emoji">🏎️</span><span class="label">Voiture</span></button>
+      <button class="card c6" onclick="openGame('paires')"><span class="emoji">🧩</span><span class="label">Paires</span></button>
+      <button class="card c7" onclick="openGame('piano')"><span class="emoji">🎹</span><span class="label">Piano</span></button>
+      <button class="card c8" onclick="openGame('taupe')"><span class="emoji">🐭</span><span class="label">Taupe</span></button>
     </div>
   </div>
 </section>
@@ -132,7 +160,7 @@
    Tout jouable sans voix ni son (bonus si le navigateur les gère). */
 
 var stars = 0;
-var motoTimer = null;
+var loopTimer = null;   // une seule boucle active à la fois
 
 /* ---- Voix FR (bonus) ---- */
 var frVoice = null, hasTTS = ('speechSynthesis' in window);
@@ -162,7 +190,7 @@ function sndOops(){ tone(300,0,.18,'sine',.18); tone(220,.14,.22,'sine',.18); }
 function addStar(){ stars++; document.getElementById('starCount').innerHTML = stars; }
 function confetti(){ var fx=document.getElementById('fx');
   var bits=['🎉','⭐','✨','🌟','🎊','💛','💙','💜'];
-  for(var i=0;i<20;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
+  for(var i=0;i<18;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
     c.innerHTML=bits[Math.floor(Math.random()*bits.length)];
     c.style.left=(Math.random()*100)+'vw'; c.style.fontSize=(4+Math.random()*4)+'vmin';
     fx.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); },1700); })(); } }
@@ -171,14 +199,21 @@ function praise(){ addStar(); sndGood(); confetti(); say(BRAVOS[Math.floor(Math.
 function encourage(){ sndOops(); say('Essaie encore !'); }
 
 /* ---- Navigation ---- */
-function stopLoops(){ if(motoTimer){ clearInterval(motoTimer); motoTimer=null; } document.onkeydown=null; }
+function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); loopTimer=null; } document.onkeydown=null; }
 function show(id){ var s=document.querySelectorAll('.screen');
   for(var i=0;i<s.length;i++) s[i].className='screen';
   document.getElementById(id).className='screen active'; }
 function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); }
 function openGame(w){ stopLoops(); audio(); show('game');
-  if(w==='animaux') buildAnimaux(); if(w==='compter') buildCompter();
-  if(w==='couleurs') buildCouleurs(); if(w==='moto') buildMoto(); }
+  if(w==='animaux') buildAnimaux();
+  else if(w==='compter') buildCompter();
+  else if(w==='couleurs') buildCouleurs();
+  else if(w==='moto') buildDriver('🏍️','⭐','🚧','Conduis la moto ! Attrape les ⭐');
+  else if(w==='voiture') buildDriver('🏎️','🪙','🛢️','Conduis la voiture ! Attrape les 🪙');
+  else if(w==='paires') buildPaires();
+  else if(w==='piano') buildPiano();
+  else if(w==='taupe') buildTaupe();
+}
 function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
 function rand(n){ return Math.floor(Math.random()*n); }
 
@@ -245,41 +280,36 @@ function buildCouleurs(){
   say('Touche le '+cible[0]);
 }
 
-/* ---- JEU 4 : MOTO (conduire, attraper les ⭐, éviter les 🚧) ---- */
-function buildMoto(){
-  var lanes=[22,50,78];   // positions des 3 voies en %
-  var lane=1;             // voie du milieu au départ
-  var items=[];           // {el, lane, y, type, done}
+/* ---- JEUX 4 & 5 : CONDUITE (moto / voiture) — moteur commun léger ---- */
+function buildDriver(hero, good, bad, txt){
+  var lanes=[22,50,78], lane=1, items=[];
   var area=document.getElementById('playArea');
-  area.innerHTML='<div class="instruction" id="ins">🔊 Conduis la moto ! Attrape les ⭐</div>'
+  area.innerHTML='<div class="instruction" id="ins">🔊 '+txt+'</div>'
     +'<div class="road" id="road">'
     +'<div class="lane-line" style="left:36%"></div><div class="lane-line" style="left:64%"></div>'
-    +'<div class="rider" id="rider">🏍️</div></div>'
-    +'<div class="controls">'
-    +'<button class="ctrlbtn" id="btnL">◀</button>'
+    +'<div class="rider" id="rider">'+hero+'</div></div>'
+    +'<div class="controls"><button class="ctrlbtn" id="btnL">◀</button>'
     +'<button class="ctrlbtn" id="btnR">▶</button></div>';
-  var road=document.getElementById('road');
-  var rider=document.getElementById('rider');
+  var road=document.getElementById('road'), rider=document.getElementById('rider');
   function place(){ rider.style.left=lanes[lane]+'%'; }
   place();
   function left(){ if(lane>0){ lane--; place(); } }
   function right(){ if(lane<2){ lane++; place(); } }
   document.getElementById('btnL').onclick=left;
   document.getElementById('btnR').onclick=right;
-  document.onkeydown=function(e){ var k=e.keyCode||e.which;
-    if(k===37) left(); else if(k===39) right(); };
+  document.onkeydown=function(e){ var k=e.keyCode||e.which; if(k===37) left(); else if(k===39) right(); };
   road.onclick=function(e){ var r=road.getBoundingClientRect();
     if(e.clientX < r.left + r.width/2) left(); else right(); };
-  say('Conduis la moto ! Attrape les étoiles.');
+  say(txt);
 
   var spawn=0;
-  if(motoTimer) clearInterval(motoTimer);
-  motoTimer=setInterval(function(){
+  if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); }
+  function tick(){
     for(var i=items.length-1;i>=0;i--){
-      var it=items[i]; it.y+=3.5; it.el.style.top=it.y+'%';
-      if(!it.done && it.y>76 && it.y<93 && it.lane===lane){
+      var it=items[i]; it.y+=6; it.el.style.top=it.y+'%';
+      if(!it.done && it.y>74 && it.y<94 && it.lane===lane){
         it.done=true;
-        if(it.type==='star'){ addStar(); sndGood(); }
+        if(it.type==='good'){ addStar(); sndGood(); }
         else { sndOops(); road.className='road wrong';
           (function(rd){ setTimeout(function(){ rd.className='road'; },400); })(road); }
         if(it.el.parentNode) it.el.parentNode.removeChild(it.el); items.splice(i,1); continue;
@@ -287,15 +317,87 @@ function buildMoto(){
       if(it.y>112){ if(it.el.parentNode) it.el.parentNode.removeChild(it.el); items.splice(i,1); }
     }
     spawn++;
-    if(spawn>=13){ spawn=0;
-      var ln=rand(3), type=(Math.random()<0.72)?'star':'cone';
+    if(spawn>=5 && items.length<5){ spawn=0;
+      var ln=rand(3), isGood=(Math.random()<0.72);
       var el=document.createElement('div'); el.className='item';
-      el.innerHTML=(type==='star')?'⭐':'🚧';
+      el.innerHTML=isGood?good:bad;
       el.style.left=lanes[ln]+'%'; el.style.top='-8%';
       road.appendChild(el);
-      items.push({el:el,lane:ln,y:-8,type:type,done:false});
+      items.push({el:el,lane:ln,y:-8,type:(isGood?'good':'bad'),done:false});
     }
-  },60);
+    loopTimer=setTimeout(tick,120);
+  }
+  loopTimer=setTimeout(tick,120);
+}
+
+/* ---- JEU 6 : PAIRES (memory) ---- */
+var MEMSET=['🐶','🐱','🦁','🐸','🐷','🐵','🐔','🦄','🐢','🐙'];
+function buildPaires(){
+  var pics=shuffle(MEMSET.slice()).slice(0,4);
+  var cards=shuffle(pics.concat(pics));   // 8 cartes
+  var first=null, lock=false, found=0;
+  var h='<div class="instruction">🧩 Trouve les paires !</div>';
+  for(var r=0;r<2;r++){ h+='<div class="memrow">';
+    for(var c=0;c<4;c++){ var idx=r*4+c;
+      h+='<button class="memcard" data-i="'+idx+'" data-e="'+cards[idx]+'"></button>'; }
+    h+='</div>'; }
+  var area=document.getElementById('playArea'); area.innerHTML=h;
+  var els=area.getElementsByClassName('memcard');
+  function reveal(b){ b.className='memcard up'; b.innerHTML=b.getAttribute('data-e'); }
+  function hide(b){ b.className='memcard'; b.innerHTML=''; }
+  for(var i=0;i<els.length;i++){ els[i].onclick=function(){
+    if(lock) return;
+    if(this.className.indexOf('up')>=0 || this.className.indexOf('done')>=0) return;
+    reveal(this); tone(500,0,.1,'triangle',.2);
+    if(!first){ first=this; return; }
+    if(first.getAttribute('data-e')===this.getAttribute('data-e')){
+      first.className='memcard done'; this.className='memcard done'; first=null;
+      addStar(); sndGood(); found++;
+      if(found===4){ confetti(); say('Bravo !'); setTimeout(buildPaires,1700); }
+    } else {
+      lock=true; var a=first, b=this; first=null;
+      setTimeout(function(){ hide(a); hide(b); lock=false; },800);
+    }
+  }; }
+  say('Trouve les paires !');
+}
+
+/* ---- JEU 7 : PIANO ---- */
+var NOTES=[['do',262,'#e63946'],['ré',294,'#ff7b00'],['mi',330,'#ffd60a'],['fa',349,'#2fb344'],
+  ['sol',392,'#1d7fe0'],['la',440,'#8e44ad'],['si',494,'#ff6fb5']];
+function buildPiano(){
+  var h='<div class="instruction">🎹 Joue de la musique !</div><div class="piano">';
+  for(var i=0;i<NOTES.length;i++){ h+='<button class="key" data-f="'+NOTES[i][1]+'" style="background:'+NOTES[i][2]+'"></button>'; }
+  h+='</div>';
+  var area=document.getElementById('playArea'); area.innerHTML=h;
+  var keys=area.getElementsByClassName('key');
+  for(var i=0;i<keys.length;i++){ keys[i].onclick=function(){
+    tone(parseFloat(this.getAttribute('data-f')),0,.5,'triangle',.3); }; }
+}
+
+/* ---- JEU 8 : TAPE LA TAUPE ---- */
+function buildTaupe(){
+  var h='<div class="instruction">🐭 Tape les taupes !</div><div class="grid3">';
+  for(var r=0;r<3;r++){ h+='<div class="grow">';
+    for(var c=0;c<3;c++){ h+='<button class="hole" data-i="'+(r*3+c)+'"></button>'; }
+    h+='</div>'; }
+  h+='</div>';
+  var area=document.getElementById('playArea'); area.innerHTML=h;
+  var holes=area.getElementsByClassName('hole');
+  var current=-1;
+  for(var i=0;i<holes.length;i++){ holes[i].onclick=function(){
+    var idx=parseInt(this.getAttribute('data-i'),10);
+    if(idx===current){ addStar(); sndGood();
+      this.innerHTML=''; current=-1; this.className='hole pop';
+      var self=this; setTimeout(function(){ self.className='hole'; },300); } }; }
+  if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); }
+  function tick(){
+    if(current>=0 && holes[current]) holes[current].innerHTML='';  // cache l'ancienne
+    current=rand(9); holes[current].innerHTML='🐭';
+    loopTimer=setTimeout(tick,850);
+  }
+  loopTimer=setTimeout(tick,500);
+  say('Tape les taupes !');
 }
 </script>
 </body>
