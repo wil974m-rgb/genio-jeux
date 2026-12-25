@@ -35,7 +35,7 @@
   <button id="demo">▶ Démo</button>
 </div>
 <canvas id="screen" width="256" height="240"></canvas>
-<div id="msg">Touche « Démo » pour tester l'émulateur, ou « ROM (SD) » pour charger un jeu .nes depuis la carte SD.</div>
+<div id="msg">⌨️ Flèches = bouger · Espace = A · B = B · Entrée = START · S = SELECT &nbsp;—&nbsp; ou l'écran tactile. Touche « Démo » pour tester.</div>
 <div id="pad">
   <div class="dpad">
     <button class="dbtn u" data-k="up">▲</button>
@@ -89,7 +89,7 @@ window.DEMO_ROM="TkVTGgEBAAAAAAAAAAAAAEz1xWB42KL/mq0CIBD7rQIgEPupAI0AII0BII0FII0
     el.onmousedown=dn; el.onmouseup=up; el.onmouseleave=up; el.ontouchstart=dn; el.ontouchend=up; el.ontouchcancel=up;
   })(pads[i]); }
   function kmap(c){ switch(c){ case 38:return C.BUTTON_UP; case 40:return C.BUTTON_DOWN; case 37:return C.BUTTON_LEFT; case 39:return C.BUTTON_RIGHT;
-    case 90:case 81:return C.BUTTON_A; case 88:case 87:return C.BUTTON_B; case 13:return C.BUTTON_START; case 16:case 32:return C.BUTTON_SELECT; } return null; }
+    case 32:return C.BUTTON_A; case 66:return C.BUTTON_B; case 13:return C.BUTTON_START; case 83:return C.BUTTON_SELECT; } return null; }
   document.onkeydown=function(e){ var k=kmap(e.keyCode||e.which); if(k!==null){ nes.buttonDown(1,k); if(e.preventDefault) e.preventDefault(); } };
   document.onkeyup=function(e){ var k=kmap(e.keyCode||e.which); if(k!==null){ nes.buttonUp(1,k); } };
 })();
