@@ -157,6 +157,45 @@
   .hero { position:absolute; left:14%; font-size:10vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
   .obs { position:absolute; font-size:8vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
   .c17{background:linear-gradient(160deg,#2aa3ff,#0b5bbf)}
+  .hrow { margin:0.4vmin 0 1vmin; }
+  .minibtn { border:0; border-radius:2vmin; background:rgba(255,255,255,.9); color:#2b2250; font-weight:bold;
+             font-size:2.6vmin; padding:1vmin 2.4vmin; margin:0 0.6vmin; cursor:pointer; box-shadow:0 0.6vmin 0 rgba(0,0,0,.15); }
+  .badges { color:#fff; font-size:3.6vmin; font-weight:bold; margin-bottom:0.5vmin; text-shadow:0 0.3vmin 0 #6d5ac0; }
+  .badge { opacity:0.25; margin:0 0.4vmin; } .badge.on { opacity:1; }
+  .slots { margin:1.2vmin 0; }
+  .slot { display:inline-block; min-width:9vmin; font-size:9vmin; font-weight:bold; color:#fff; margin:0 0.5vmin; text-shadow:0 0.4vmin 0 #6d5ac0; }
+  .letrow { display:flex; justify-content:center; flex-wrap:wrap; max-width:84vmin; }
+  .lbtn { width:14vmin; height:14vmin; margin:1vmin; border:0; border-radius:3vmin; background:#fff; color:#2b2250;
+          font-size:8vmin; font-weight:bold; cursor:pointer; box-shadow:0 1vmin 0 rgba(0,0,0,.12); }
+  .lbtn:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.12); }
+  .arena { position:relative; width:100%; max-width:84vmin; height:48vmin; border-radius:3.5vmin; overflow:hidden; border:0.8vmin solid #2a77c7; }
+  .float { position:absolute; font-size:10vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); cursor:pointer; }
+  .pal { display:flex; justify-content:center; flex-wrap:wrap; margin-top:1.5vmin; }
+  .swatch { width:9vmin; height:9vmin; border-radius:50%; margin:0.6vmin; border:0.6vmin solid #fff; cursor:pointer; box-shadow:0 0.6vmin 0 rgba(0,0,0,.2); }
+  .swatch.sel { border-color:#2b2250; }
+  .cvs { background:#fff; border-radius:3vmin; border:0.8vmin solid #333; width:84vmin; height:40vmin; touch-action:none; }
+  .coloring svg { width:64vmin; height:48vmin; background:#fff; border-radius:3vmin; border:0.8vmin solid #333; }
+  .puzzle { display:inline-block; background:#222; padding:0.6vmin; border-radius:2vmin; }
+  .prow { line-height:0; white-space:nowrap; font-size:0; }
+  .ppiece { display:inline-block; width:14vmin; height:14vmin; background-repeat:no-repeat; background-size:56vmin 42vmin;
+            border:0.25vmin solid rgba(0,0,0,.25); cursor:pointer; vertical-align:top; }
+  .ppiece.sel { outline:0.8vmin solid #ffd60a; outline-offset:-0.8vmin; }
+  .domino { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; width:24vmin; height:17vmin;
+            margin:1.2vmin; padding:1.5vmin; background:#fff; border-radius:2.5vmin; border:0; cursor:pointer;
+            box-shadow:0 1.2vmin 0 rgba(0,0,0,.15); vertical-align:middle; }
+  .domino:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.15); }
+  .dbig { width:34vmin; height:22vmin; }
+  .pip { width:4vmin; height:4vmin; border-radius:50%; background:#2b2250; margin:0.7vmin; }
+  .boardwrap { display:flex; flex-wrap:wrap; justify-content:center; max-width:86vmin; }
+  .handwrap { display:flex; flex-wrap:wrap; justify-content:center; max-width:86vmin; margin-top:1vmin; }
+  .ends { color:#fff; font-size:4vmin; font-weight:bold; margin:1vmin 0; text-shadow:0 0.3vmin 0 #6d5ac0; }
+  .dom { display:inline-flex; background:#fff; border-radius:1.6vmin; box-shadow:0 1vmin 0 rgba(0,0,0,.15);
+         margin:0.8vmin; cursor:pointer; overflow:hidden; }
+  .dom.play { outline:0.7vmin solid #ffd60a; outline-offset:-0.7vmin; }
+  .dom:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.15); }
+  .dhalf { width:11vmin; height:11vmin; display:inline-flex; flex-wrap:wrap; align-content:center; align-items:center; justify-content:center; padding:0.5vmin; }
+  .dhalf + .dhalf { border-left:0.4vmin solid #2b2250; }
+  .pip2 { width:2.6vmin; height:2.6vmin; border-radius:50%; background:#2b2250; margin:0.3vmin; }
   .wrong { -webkit-animation:shake .4s; animation:shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-1.5vmin)} 75%{transform:translateX(1.5vmin)} }
   @-webkit-keyframes shake { 0%,100%{-webkit-transform:translateX(0)} 25%{-webkit-transform:translateX(-1.5vmin)} 75%{-webkit-transform:translateX(1.5vmin)} }
@@ -171,7 +210,12 @@
 
 <section id="home" class="screen active">
   <div class="home-wrap">
-    <div class="title">Mes Jeux 🎮</div>
+    <div class="title">Les jeux de Noham 🎮</div>
+    <div class="hrow">
+      <button class="minibtn" id="fsBtn">⛶ Plein écran</button>
+      <button class="minibtn" id="muteBtn">🔈 Son</button>
+    </div>
+    <div id="badges" class="badges"></div>
 
     <div class="cat-title">🎄 Fête</div>
     <div class="menu">
@@ -187,6 +231,17 @@
       <button class="card c6" onclick="openGame('compter')"><span class="emoji">🧮</span><span class="label">Compter</span></button>
       <button class="card c3" onclick="openGame('couleurs')"><span class="emoji">🎨</span><span class="label">Couleurs</span></button>
       <button class="card c11" onclick="openGame('formes')"><span class="emoji">🔷</span><span class="label">Formes</span></button>
+      <button class="card c9" onclick="openGame('prenom')"><span class="emoji">🅰️</span><span class="label">Mon prénom</span></button>
+      <button class="card c2" onclick="openGame('syllabes')"><span class="emoji">🗣️</span><span class="label">Syllabes</span></button>
+      <button class="card c3" onclick="openGame('contraires')"><span class="emoji">↔️</span><span class="label">Contraires</span></button>
+      <button class="card c6" onclick="openGame('heure')"><span class="emoji">🕐</span><span class="label">L'heure</span></button>
+      <button class="card c14" onclick="openGame('domino')"><span class="emoji">🎲</span><span class="label">Domino</span></button>
+    </div>
+
+    <div class="cat-title">🎨 Créer</div>
+    <div class="menu">
+      <button class="card c11" onclick="openGame('coloriage')"><span class="emoji">🖍️</span><span class="label">Coloriage</span></button>
+      <button class="card c8" onclick="openGame('dessin')"><span class="emoji">✏️</span><span class="label">Dessin</span></button>
     </div>
 
     <div class="cat-title">🔎 Découvrir</div>
@@ -205,6 +260,10 @@
       <button class="card c17" onclick="openGame('jump')"><span class="emoji">🦔</span><span class="label">Aventure</span></button>
       <button class="card c5" onclick="openGame('taupe')"><span class="emoji">🐭</span><span class="label">Taupe</span></button>
       <button class="card c13" onclick="openGame('laby')"><span class="emoji">🧀</span><span class="label">Labyrinthe</span></button>
+      <button class="card c5" onclick="openGame('ballons')"><span class="emoji">🎈</span><span class="label">Ballons</span></button>
+      <button class="card c4" onclick="openGame('peche')"><span class="emoji">🐠</span><span class="label">Pêche</span></button>
+      <button class="card c1" onclick="openGame('nourris')"><span class="emoji">🐶</span><span class="label">Nourris</span></button>
+      <button class="card c3" onclick="openGame('puzzle')"><span class="emoji">🧩</span><span class="label">Puzzle</span></button>
     </div>
   </div>
 </section>
@@ -224,7 +283,8 @@
    Voix d'explication des commandes, clavier pour les lettres, runner,
    lettres/chiffres/lecture, labyrinthe. */
 
-var stars = 0, loopTimer = null, partyTimer = null, feteT = 0;
+var loopTimer = null, partyTimer = null, feteT = 0, muted = false, stars = 0;
+try { stars = parseInt(localStorage.getItem('noham_stars')||'0',10)||0; muted = (localStorage.getItem('noham_muted')==='1'); } catch(e){}
 
 /* ---- Voix FR : explique les commandes à l'enfant (si le navigateur la gère) ---- */
 var frVoice=null, hasTTS=('speechSynthesis' in window);
@@ -232,14 +292,14 @@ function pickVoice(){ try{ var vs=speechSynthesis.getVoices();
   for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('fr')===0){frVoice=vs[i];return;} }
   if(vs.length) frVoice=vs[0]; }catch(e){} }
 if(hasTTS){ pickVoice(); try{ speechSynthesis.onvoiceschanged=pickVoice; }catch(e){} }
-function say(t,rate,pitch){ if(!hasTTS) return; try{ speechSynthesis.cancel();
+function say(t,rate,pitch){ if(!hasTTS||muted) return; try{ speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; if(frVoice)u.voice=frVoice;
   u.rate=rate||0.85; u.pitch=(pitch===undefined?1.15:pitch); speechSynthesis.speak(u); }catch(e){} }
 
 /* ---- Sons ---- */
 var actx=null, AC=window.AudioContext||window.webkitAudioContext;
 function audio(){ if(!AC)return null; try{ if(!actx)actx=new AC(); if(actx.state==='suspended')actx.resume(); return actx; }catch(e){ return null; } }
-function tone(f,s,d,ty,v){ var a=audio(); if(!a)return; try{ var o=a.createOscillator(),g=a.createGain();
+function tone(f,s,d,ty,v){ if(muted)return; var a=audio(); if(!a)return; try{ var o=a.createOscillator(),g=a.createGain();
   o.type=ty||'sine'; o.frequency.value=f; o.connect(g); g.connect(a.destination); var t=a.currentTime+s; v=v||0.25;
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.02);
   g.gain.exponentialRampToValueAtTime(0.001,t+d); o.start(t); o.stop(t+d+0.05); }catch(e){} }
@@ -247,13 +307,14 @@ function sndGood(){ tone(523,0,.15,'triangle'); tone(659,.12,.15,'triangle'); to
 function sndOops(){ tone(300,0,.18,'sine',.18); tone(220,.14,.22,'sine',.18); }
 
 /* ---- Récompenses ---- */
-function addStar(){ stars++; document.getElementById('starCount').innerHTML=stars; }
+function addStar(){ stars++; var el=document.getElementById('starCount'); if(el)el.innerHTML=stars;
+  try{ localStorage.setItem('noham_stars',stars); }catch(e){} }
 function confetti(){ var fx=document.getElementById('fx'), bits=['🎉','⭐','✨','🌟','🎊','💛','💙','💜'];
   for(var i=0;i<18;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
     c.innerHTML=bits[Math.floor(Math.random()*bits.length)]; c.style.left=(Math.random()*100)+'vw';
     c.style.fontSize=(4+Math.random()*4)+'vmin'; fx.appendChild(c);
     setTimeout(function(){ if(c.parentNode)c.parentNode.removeChild(c); },1700); })(); } }
-var BRAVOS=['Bravo !','Super !','Génial !','Trop fort !','Oui, bravo !','Magnifique !'];
+var BRAVOS=['Bravo Noham !','Super Noham !','Génial !','Trop fort Noham !','Oui, bravo !','Magnifique Noham !'];
 function praise(){ addStar(); sndGood(); confetti(); say(BRAVOS[Math.floor(Math.random()*BRAVOS.length)]); }
 function encourage(){ sndOops(); say('Essaie encore !'); }
 
@@ -262,7 +323,7 @@ function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loop
   if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } document.onkeydown=null; }
 function show(id){ var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++)s[i].className='screen';
   document.getElementById(id).className='screen active'; }
-function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); }
+function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); renderBadges(); }
 function openGame(w){ stopLoops(); audio(); show('game');
   if(w==='animaux') buildNamed(ANIMAUX,'Touche un animal pour entendre son nom !');
   else if(w==='metiers') buildNamed(METIERS,'Touche un métier pour entendre son nom !');
@@ -282,6 +343,17 @@ function openGame(w){ stopLoops(); audio(); show('game');
   else if(w==='jump') buildJump();
   else if(w==='noel') buildNoel();
   else if(w==='fete') buildFete();
+  else if(w==='prenom') buildPrenom();
+  else if(w==='syllabes') buildSyllabes();
+  else if(w==='contraires') buildContraires();
+  else if(w==='heure') buildHeure();
+  else if(w==='coloriage') buildColoriage();
+  else if(w==='dessin') buildDessin();
+  else if(w==='ballons') buildBallons();
+  else if(w==='peche') buildPeche();
+  else if(w==='nourris') buildNourris();
+  else if(w==='puzzle') buildPuzzle();
+  else if(w==='domino') buildDomino();
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
 function rand(n){ return Math.floor(Math.random()*n); }
@@ -709,6 +781,276 @@ function buildFete(){ var seq=shuffle([miniTap,miniStars,miniCouleur]), i=0;
     +'<button class="ctrlbtn" id="start" style="width:auto;padding:0 5vmin;background:linear-gradient(160deg,#ff7ab8,#c2186a)">▶ Commencer</button>';
   say('C\u2019est la fête des mini-jeux ! Touche commencer, Noham !');
   document.getElementById('start').onclick=function(){ i=0; next(); }; }
+
+/* ============ NOUVEAUX JEUX ============ */
+function range(n){ var a=[]; for(var i=0;i<n;i++)a.push(i); return a; }
+
+/* ---- MON PRÉNOM (écrire NOHAM, toucher ou taper) ---- */
+var PRENOM='NOHAM';
+function buildPrenom(){
+  var area=document.getElementById('playArea'); var prog=0;
+  var lets=shuffle(PRENOM.split('').concat(['B','S','T']));
+  function render(){
+    var slots=''; for(var i=0;i<PRENOM.length;i++){ slots+='<span class="slot">'+(i<prog?PRENOM.charAt(i):'_')+'</span>'; }
+    var btns=''; for(var j=0;j<lets.length;j++){ btns+='<button class="lbtn" data-l="'+lets[j]+'">'+lets[j]+'</button>'; }
+    area.innerHTML='<div class="instruction" id="ins">🔊 Écris ton prénom : Noham</div><div class="slots">'+slots+'</div><div class="letrow">'+btns+'</div>';
+    document.getElementById('ins').onclick=function(){ say('Touche la lettre '+PRENOM.charAt(prog<PRENOM.length?prog:0)); };
+    var b=area.getElementsByClassName('lbtn');
+    for(var k=0;k<b.length;k++){ b[k].onclick=function(){ check(this.getAttribute('data-l')); }; }
+  }
+  function check(L){ if(prog<PRENOM.length && L===PRENOM.charAt(prog)){ prog++; sndGood(); say(L);
+      if(prog>=PRENOM.length){ praise(); say('Bravo Noham ! C\u2019est ton prénom !');
+        setTimeout(function(){ prog=0; lets=shuffle(PRENOM.split('').concat(['B','S','T'])); render(); },2200); }
+      else render(); }
+    else encourage(); }
+  render();
+  say('Écris ton prénom, Noham ! Touche les lettres dans l\u2019ordre : N, O, H, A, M.');
+  document.onkeydown=function(e){ var k=(e.key||'').toUpperCase(); if(k.length===1&&k>='A'&&k<='Z') check(k); };
+}
+
+/* ---- SYLLABES ---- */
+var SYLC=['b','m','p','l','r','s','t','v','f','n'], SYLV=['a','e','i','o','u'];
+function buildSyllabes(){
+  var area=document.getElementById('playArea');
+  var cons=SYLC[rand(SYLC.length)]; var vs=shuffle(SYLV.slice()).slice(0,3); var cible=vs[rand(3)];
+  var h='<div class="instruction" id="ins">🔊 Touche : '+(cons+cible)+'</div><div class="grow">';
+  for(var i=0;i<vs.length;i++){ h+='<button class="tile" data-s="'+(cons+vs[i])+'" style="font-size:8vmin">'+(cons+vs[i])+'</button>'; }
+  h+='</div>'; area.innerHTML=h;
+  var txt='Touche la syllabe '+(cons+cible); document.getElementById('ins').onclick=function(){ say(txt); };
+  var t=area.getElementsByClassName('tile');
+  for(var j=0;j<t.length;j++){ t[j].onclick=function(){ if(this.getAttribute('data-s')===(cons+cible)){ praise(); setTimeout(buildSyllabes,1500); }
+    else { var s=this; this.className='tile wrong'; encourage(); setTimeout(function(){s.className='tile';},400); } }; }
+  say(txt);
+}
+
+/* ---- CONTRAIRES ---- */
+var OPP=[['grand','🐘','petit','🐭'],['le jour','☀️','la nuit','🌙'],['chaud','🔥','froid','❄️'],
+  ['content','😀','triste','😢'],['en haut','⬆️','en bas','⬇️'],['rapide','🐇','lent','🐢']];
+function buildContraires(){
+  var area=document.getElementById('playArea'); var p=OPP[rand(OPP.length)]; var good=[p[2],p[3]];
+  var opts=[good]; var tries=0;
+  while(opts.length<4 && tries<40){ tries++; var q=OPP[rand(OPP.length)];
+    var side=(Math.random()<0.5?[q[0],q[1]]:[q[2],q[3]]); var dup=false;
+    for(var z=0;z<opts.length;z++){ if(opts[z][0]===side[0]) dup=true; } if(!dup) opts.push(side); }
+  shuffle(opts);
+  var h='<div class="instruction" id="ins">🔊 Le contraire de '+p[0]+' '+p[1]+' ?</div><div class="colwrap">';
+  for(var r=0;r<2;r++){ h+='<div class="colrow">'; for(var c=0;c<2;c++){ var o=opts[r*2+c]; if(!o) continue;
+    h+='<button class="shape" data-w="'+o[0]+'" style="font-size:7vmin">'+o[1]+'<br><span style="font-size:3.2vmin;color:#2b2250">'+o[0]+'</span></button>'; } h+='</div>'; }
+  h+='</div>'; area.innerHTML=h;
+  var txt='Quel est le contraire de '+p[0]+' ?'; document.getElementById('ins').onclick=function(){ say(txt); };
+  var sh=area.getElementsByClassName('shape');
+  for(var i=0;i<sh.length;i++){ sh[i].onclick=function(){ if(this.getAttribute('data-w')===good[0]){ praise(); setTimeout(buildContraires,1600); }
+    else { var s=this; this.className='shape wrong'; encourage(); setTimeout(function(){s.className='shape';},400); } }; }
+  say(txt);
+}
+
+/* ---- L'HEURE (lire l'heure pile sur une horloge) ---- */
+var CLOCKS=['🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛'];
+function buildHeure(){
+  var area=document.getElementById('playArea'); var h=1+rand(12);
+  var set=[h]; while(set.length<3){ var x=1+rand(12); if(set.indexOf(x)<0)set.push(x); } shuffle(set);
+  var b=''; for(var k=0;k<set.length;k++) b+='<button class="numbtn" data-v="'+set[k]+'">'+set[k]+'</button>';
+  area.innerHTML='<div class="instruction" id="ins">🔊 Quelle heure est-il ?</div><div class="bigpic">'+CLOCKS[h-1]+'</div><div class="numrow">'+b+'</div>';
+  var txt='Quelle heure est-il ? Touche le bon chiffre.'; document.getElementById('ins').onclick=function(){ say(txt); };
+  var btns=area.getElementsByClassName('numbtn');
+  for(var j=0;j<btns.length;j++){ btns[j].onclick=function(){ if(parseInt(this.getAttribute('data-v'),10)===h){ praise(); say('Il est '+h+' heures !'); setTimeout(buildHeure,1800); }
+    else { var s=this; this.className='numbtn wrong'; encourage(); setTimeout(function(){s.className='numbtn';},400); } }; }
+  say(txt);
+}
+
+/* ---- COLORIAGE ---- */
+function buildColoriage(){
+  var area=document.getElementById('playArea'); var cur='#e63946';
+  var svg='<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet">'
+    +'<rect id="z1" x="0" y="0" width="200" height="150" fill="#ffffff" stroke="#333" stroke-width="1"/>'
+    +'<circle id="z2" cx="38" cy="34" r="20" fill="#ffffff" stroke="#333" stroke-width="2"/>'
+    +'<rect id="z3" x="0" y="106" width="200" height="44" fill="#ffffff" stroke="#333" stroke-width="2"/>'
+    +'<rect id="z4" x="78" y="72" width="52" height="44" fill="#ffffff" stroke="#333" stroke-width="2"/>'
+    +'<polygon id="z5" points="70,74 104,44 138,74" fill="#ffffff" stroke="#333" stroke-width="2"/>'
+    +'<rect id="z6" x="95" y="90" width="18" height="26" fill="#ffffff" stroke="#333" stroke-width="2"/>'
+    +'<circle id="z7" cx="165" cy="30" r="13" fill="#ffffff" stroke="#333" stroke-width="2"/></svg>';
+  area.innerHTML='<div class="instruction">🎨 Choisis une couleur puis colorie</div><div class="coloring">'+svg+'</div><div class="pal" id="pal"></div>';
+  var cols=['#e63946','#ff7b00','#ffd60a','#2fb344','#1d7fe0','#8e44ad','#ff6fb5','#8b5a2b'];
+  var pal=document.getElementById('pal'); var ph='';
+  for(var i=0;i<cols.length;i++) ph+='<button class="swatch'+(i===0?' sel':'')+'" data-c="'+cols[i]+'" style="background:'+cols[i]+'"></button>';
+  pal.innerHTML=ph;
+  var sw=pal.getElementsByClassName('swatch');
+  for(var j=0;j<sw.length;j++){ sw[j].onclick=function(){ cur=this.getAttribute('data-c');
+    for(var k=0;k<sw.length;k++)sw[k].className='swatch'; this.className='swatch sel'; }; }
+  var zones=document.querySelectorAll('.coloring [id]');
+  for(var z=0;z<zones.length;z++){ zones[z].onclick=function(){ this.setAttribute('fill',cur); tone(500,0,.08,'triangle',.15); }; }
+  say('Choisis une couleur, puis touche une zone du dessin pour la colorier !');
+}
+
+/* ---- DESSIN LIBRE ---- */
+function buildDessin(){
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction">✏️ Dessine avec ton doigt !</div><canvas id="cv" class="cvs"></canvas><div class="pal" id="pal"></div>';
+  var cv=document.getElementById('cv'); var r=cv.getBoundingClientRect();
+  cv.width=Math.round(r.width); cv.height=Math.round(r.height);
+  var ctx=cv.getContext('2d'); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=10; ctx.strokeStyle='#e63946';
+  var cols=['#e63946','#ff7b00','#ffd60a','#2fb344','#1d7fe0','#8e44ad','#2b2250','#ffffff'];
+  var pal=document.getElementById('pal'); var ph='';
+  for(var i=0;i<cols.length;i++) ph+='<button class="swatch'+(i===0?' sel':'')+'" data-c="'+cols[i]+'" style="background:'+cols[i]+'"></button>';
+  ph+='<button class="minibtn" id="clr">🧽 Effacer</button>'; pal.innerHTML=ph;
+  var sw=pal.getElementsByClassName('swatch');
+  for(var j=0;j<sw.length;j++){ sw[j].onclick=function(){ ctx.strokeStyle=this.getAttribute('data-c');
+    for(var k=0;k<sw.length;k++)sw[k].className='swatch'; this.className='swatch sel';
+    ctx.lineWidth=(this.getAttribute('data-c')==='#ffffff'?24:10); }; }
+  document.getElementById('clr').onclick=function(){ ctx.clearRect(0,0,cv.width,cv.height); };
+  var drawing=false;
+  function pos(e){ var rr=cv.getBoundingClientRect(); var tt=(e.touches&&e.touches[0])?e.touches[0]:e;
+    return { x:(tt.clientX-rr.left)*(cv.width/rr.width), y:(tt.clientY-rr.top)*(cv.height/rr.height) }; }
+  function start(e){ drawing=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); if(e.preventDefault)e.preventDefault(); }
+  function move(e){ if(!drawing)return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); if(e.preventDefault)e.preventDefault(); }
+  function end(){ drawing=false; }
+  cv.onmousedown=start; cv.onmousemove=move; cv.onmouseup=end; cv.onmouseout=end;
+  cv.ontouchstart=start; cv.ontouchmove=move; cv.ontouchend=end;
+  say('Dessine avec ton doigt ! Choisis une couleur, ou efface pour recommencer.');
+}
+
+/* ---- BALLONS (éclater) ---- */
+function buildBallons(){
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Éclate les ballons !</div><div class="arena" id="ar" style="background:linear-gradient(160deg,#bfe8ff,#86c7ef)"></div>';
+  var ar=document.getElementById('ar'); var items=[]; var spawn=0;
+  var txt='Touche les ballons pour les éclater !'; document.getElementById('ins').onclick=function(){ say(txt); };
+  if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
+  function tick(){
+    for(var i=items.length-1;i>=0;i--){ var it=items[i]; if(it.pop) continue; it.y+=4; it.el.style.bottom=it.y+'%';
+      if(it.y>108){ if(it.el.parentNode)it.el.parentNode.removeChild(it.el); items.splice(i,1); } }
+    spawn++; if(spawn>=4 && items.length<6){ spawn=0;
+      var el=document.createElement('div'); el.className='float'; el.innerHTML='🎈';
+      el.style.left=(10+rand(80))+'%'; el.style.bottom='-8%';
+      var obj={el:el,y:-8,pop:false};
+      el.onclick=function(){ obj.pop=true; addStar(); sndGood(); this.innerHTML='💥';
+        var s=this; setTimeout(function(){ if(s.parentNode)s.parentNode.removeChild(s); },200); };
+      ar.appendChild(el); items.push(obj); }
+    loopTimer=setTimeout(tick,120); }
+  loopTimer=setTimeout(tick,120); say(txt);
+}
+
+/* ---- PÊCHE ---- */
+function buildPeche(){
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Attrape les poissons !</div><div class="arena" id="ar" style="background:linear-gradient(160deg,#7fd3ff,#2a8fd0)"></div>';
+  var ar=document.getElementById('ar'); var items=[]; var spawn=0;
+  var txt='Touche les poissons pour les attraper !'; document.getElementById('ins').onclick=function(){ say(txt); };
+  if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
+  function tick(){
+    for(var i=items.length-1;i>=0;i--){ var it=items[i]; if(it.caught) continue; it.x+=it.dir*it.sp; it.el.style.left=it.x+'%';
+      if(it.x<-10||it.x>110){ if(it.el.parentNode)it.el.parentNode.removeChild(it.el); items.splice(i,1); } }
+    spawn++; if(spawn>=5 && items.length<5){ spawn=0; var dir=(Math.random()<0.5?1:-1);
+      var el=document.createElement('div'); el.className='float'; el.innerHTML=(dir>0?'🐠':'🐟');
+      el.style.top=(12+rand(68))+'%'; el.style.left=(dir>0?-6:106)+'%';
+      var obj={el:el,x:(dir>0?-6:106),dir:dir,sp:3+rand(3),caught:false};
+      el.onclick=function(){ obj.caught=true; addStar(); sndGood(); this.innerHTML='✨';
+        var s=this; setTimeout(function(){ if(s.parentNode)s.parentNode.removeChild(s); },200); };
+      ar.appendChild(el); items.push(obj); }
+    loopTimer=setTimeout(tick,120); }
+  loopTimer=setTimeout(tick,120); say(txt);
+}
+
+/* ---- NOURRIS LE CHIEN ---- */
+function buildNourris(){
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Donne à manger au chien !</div>'
+    +'<div class="arena" id="ar" style="background:linear-gradient(160deg,#cfeffd,#9bd0a0)">'
+    +'<div class="float" id="pet" style="left:50%;bottom:1%;font-size:16vmin">🐶</div></div>';
+  var ar=document.getElementById('ar'), pet=document.getElementById('pet'); var items=[]; var spawn=0;
+  var FOODS=['🍎','🦴','🥕','🍗','🧀','🍌'];
+  var txt='Touche les aliments qui tombent pour nourrir le chien !'; document.getElementById('ins').onclick=function(){ say(txt); };
+  if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
+  function tick(){
+    for(var i=items.length-1;i>=0;i--){ var it=items[i]; if(it.eaten) continue; it.y+=4; it.el.style.top=it.y+'%';
+      if(it.y>100){ if(it.el.parentNode)it.el.parentNode.removeChild(it.el); items.splice(i,1); } }
+    spawn++; if(spawn>=5 && items.length<4){ spawn=0;
+      var el=document.createElement('div'); el.className='float'; el.innerHTML=FOODS[rand(FOODS.length)];
+      el.style.left=(12+rand(76))+'%'; el.style.top='-8%';
+      var obj={el:el,y:-8,eaten:false};
+      el.onclick=function(){ obj.eaten=true; addStar(); sndGood(); pet.innerHTML='😋'; setTimeout(function(){ pet.innerHTML='🐶'; },500);
+        var s=this; if(s.parentNode)s.parentNode.removeChild(s); };
+      ar.appendChild(el); items.push(obj); }
+    loopTimer=setTimeout(tick,120); }
+  loopTimer=setTimeout(tick,120); say(txt);
+}
+
+/* ---- PUZZLE (image en 12 pièces, échange par toucher) ---- */
+function buildPuzzle(){
+  var area=document.getElementById('playArea'); var cols=4, rows=3, n=cols*rows;
+  var scene='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150">'
+    +'<rect width="200" height="150" fill="#8fd3ff"/><circle cx="40" cy="35" r="20" fill="#ffd60a"/>'
+    +'<rect y="100" width="200" height="50" fill="#5bb04a"/><polygon points="70,100 110,58 150,100" fill="#c0392b"/>'
+    +'<rect x="82" y="100" width="46" height="40" fill="#e0a060"/><rect x="98" y="116" width="14" height="24" fill="#6d4321"/>'
+    +'<circle cx="160" cy="28" r="12" fill="#ffffff"/></svg>';
+  var img="url('data:image/svg+xml;utf8,"+encodeURIComponent(scene)+"')";
+  var order=shuffle(range(n)); var sel=-1; var pw=14, ph=14;
+  function solved(){ for(var i=0;i<n;i++) if(order[i]!==i) return false; return true; }
+  function render(){
+    var h='<div class="puzzle" id="pz">';
+    for(var r=0;r<rows;r++){ h+='<div class="prow">'; for(var c=0;c<cols;c++){ var i=r*cols+c; var p=order[i];
+      var pc=p%cols, prr=Math.floor(p/cols);
+      h+='<div class="ppiece'+(sel===i?' sel':'')+'" data-i="'+i+'" style="background-image:'+img+';background-position:-'+(pc*pw)+'vmin -'+(prr*ph)+'vmin"></div>'; }
+      h+='</div>'; }
+    h+='</div>';
+    area.innerHTML='<div class="instruction" id="ins">🔊 Touche 2 pièces pour les échanger</div>'+h;
+    document.getElementById('ins').onclick=function(){ say('Touche deux pièces pour les échanger et reconstituer l\u2019image.'); };
+    var ps=area.getElementsByClassName('ppiece');
+    for(var k=0;k<ps.length;k++){ ps[k].onclick=function(){ var idx=parseInt(this.getAttribute('data-i'),10);
+      if(sel<0){ sel=idx; render(); }
+      else if(sel===idx){ sel=-1; render(); }
+      else { var t=order[sel]; order[sel]=order[idx]; order[idx]=t; sel=-1; tone(500,0,.06,'square',.12);
+        if(solved()){ render(); praise(); say('Bravo Noham ! L\u2019image est complète !'); } else render(); } }; }
+  }
+  render(); say('Reconstitue l\u2019image ! Touche deux pièces pour les échanger de place.');
+}
+
+/* ---- DOMINO (poser bout à bout en faisant correspondre les points) ---- */
+function domHalf(n){ var d=''; for(var i=0;i<n;i++)d+='<span class="pip2"></span>'; return '<span class="dhalf">'+d+'</span>'; }
+function domTile(a,b){ return domHalf(a)+domHalf(b); }
+function buildDomino(){
+  var area=document.getElementById('playArea');
+  function rd(){ return rand(7); }
+  var start=[rd(),rd()]; var L=start[0], R=start[1]; var chain=[start];
+  var hand=[]; for(var i=0;i<6;i++) hand.push([rd(),rd()]);
+  function playable(t){ return t[0]===L||t[1]===L||t[0]===R||t[1]===R; }
+  function render(){
+    var bo=''; for(var i=0;i<chain.length;i++){ bo+='<span class="dom">'+domTile(chain[i][0],chain[i][1])+'</span>'; }
+    var hd=''; for(var j=0;j<hand.length;j++){ hd+='<span class="dom'+(playable(hand[j])?' play':'')+'" data-j="'+j+'">'+domTile(hand[j][0],hand[j][1])+'</span>'; }
+    area.innerHTML='<div class="instruction" id="ins">🔊 Pose un domino pareil à un bout</div>'
+      +'<div class="ends">◀ '+L+' &nbsp;&nbsp;&nbsp; '+R+' ▶</div>'
+      +'<div class="boardwrap">'+bo+'</div><div class="handwrap">'+hd+'</div>'
+      +'<div class="hrow"><button class="minibtn" id="pioche">➕ Pioche</button></div>';
+    document.getElementById('ins').onclick=function(){ say('Pose un domino qui a le même nombre de points qu\u2019un des deux bouts : '+L+' ou '+R+'. Les dominos qui brillent sont jouables.'); };
+    document.getElementById('pioche').onclick=function(){ hand.push([rd(),rd()]); tone(400,0,.08,'sine',.12); render(); };
+    var hs=area.getElementsByClassName('dom');
+    for(var k=0;k<hs.length;k++){ var jj=hs[k].getAttribute('data-j'); if(jj===null) continue;
+      hs[k].onclick=(function(j){ return function(){ tryPlay(j); }; })(parseInt(jj,10)); }
+  }
+  function tryPlay(j){ var t=hand[j];
+    if(t[0]===R){ chain.push([R,t[1]]); R=t[1]; done(j); }
+    else if(t[1]===R){ chain.push([R,t[0]]); R=t[0]; done(j); }
+    else if(t[0]===L){ chain.unshift([t[1],L]); L=t[1]; done(j); }
+    else if(t[1]===L){ chain.unshift([t[0],L]); L=t[0]; done(j); }
+    else encourage(); }
+  function done(j){ hand.splice(j,1); addStar(); sndGood();
+    if(hand.length===0){ praise(); say('Bravo Noham ! Tu as posé tous tes dominos !'); setTimeout(buildDomino,2400); return; } render(); }
+  render(); say('Jeu de domino ! Pose un domino qui a le même nombre de points qu\u2019un des deux bouts. Les dominos qui brillent sont jouables, Noham.');
+}
+
+/* ---- Badges, son, plein écran ---- */
+function renderBadges(){ var el=document.getElementById('badges'); if(!el) return;
+  var defs=[[10,'🥉'],[25,'🥈'],[50,'🥇'],[100,'🏆'],[200,'👑']]; var h='⭐ '+stars+'   ';
+  for(var i=0;i<defs.length;i++){ h+='<span class="badge'+(stars>=defs[i][0]?' on':'')+'">'+defs[i][1]+'</span>'; }
+  el.innerHTML=h; }
+function updateMute(){ var mb=document.getElementById('muteBtn'); if(mb) mb.innerHTML=(muted?'🔇 Muet':'🔈 Son'); }
+(function init(){
+  var fs=document.getElementById('fsBtn'), mb=document.getElementById('muteBtn');
+  if(fs) fs.onclick=function(){ try{ var el=document.documentElement;
+    if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }catch(e){} };
+  if(mb){ updateMute(); mb.onclick=function(){ muted=!muted; try{localStorage.setItem('noham_muted',muted?'1':'0');}catch(e){} updateMute(); if(!muted) tone(660,0,.1,'triangle',.2); }; }
+  renderBadges();
+})();
 </script>
 </body>
 </html>
