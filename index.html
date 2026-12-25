@@ -191,7 +191,7 @@
   .ends { color:#fff; font-size:4vmin; font-weight:bold; margin:1vmin 0; text-shadow:0 0.3vmin 0 #6d5ac0; }
   .dom { display:inline-flex; background:#fff; border-radius:1.6vmin; box-shadow:0 1vmin 0 rgba(0,0,0,.15);
          margin:0.8vmin; cursor:pointer; overflow:hidden; }
-  .dom.play { outline:0.7vmin solid #ffd60a; outline-offset:-0.7vmin; }
+  .dom.pl { outline:0.7vmin solid #ffd60a; outline-offset:-0.7vmin; }
   .dom:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.15); }
   .dhalf { width:11vmin; height:11vmin; display:inline-flex; flex-wrap:wrap; align-content:center; align-items:center; justify-content:center; padding:0.5vmin; }
   .dhalf + .dhalf { border-left:0.4vmin solid #2b2250; }
@@ -1016,7 +1016,7 @@ function buildDomino(){
   function playable(t){ return t[0]===L||t[1]===L||t[0]===R||t[1]===R; }
   function render(){
     var bo=''; for(var i=0;i<chain.length;i++){ bo+='<span class="dom">'+domTile(chain[i][0],chain[i][1])+'</span>'; }
-    var hd=''; for(var j=0;j<hand.length;j++){ hd+='<span class="dom'+(playable(hand[j])?' play':'')+'" data-j="'+j+'">'+domTile(hand[j][0],hand[j][1])+'</span>'; }
+    var hd=''; for(var j=0;j<hand.length;j++){ hd+='<span class="dom'+(playable(hand[j])?' pl':'')+'" data-j="'+j+'">'+domTile(hand[j][0],hand[j][1])+'</span>'; }
     area.innerHTML='<div class="instruction" id="ins">🔊 Pose un domino pareil à un bout</div>'
       +'<div class="ends">◀ '+L+' &nbsp;&nbsp;&nbsp; '+R+' ▶</div>'
       +'<div class="boardwrap">'+bo+'</div><div class="handwrap">'+hd+'</div>'
