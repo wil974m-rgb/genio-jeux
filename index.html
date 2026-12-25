@@ -147,6 +147,15 @@
               box-shadow:0 1vmin 0 rgba(0,0,0,.15); max-width:82vmin; }
   .snowflake { position:absolute; top:-6vmin; font-size:4vmin;
                -webkit-animation:fall 4s linear forwards; animation:fall 4s linear forwards; }
+  .bigbtn { width:52vmin; height:32vmin; border:0; border-radius:5vmin; font-size:8vmin; color:#fff;
+            background:linear-gradient(160deg,#ff7ab8,#c2186a); box-shadow:0 1.4vmin 0 rgba(0,0,0,.2); cursor:pointer; }
+  .bigbtn:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.2); }
+  .jscene { position:relative; width:100%; max-width:84vmin; height:44vmin; border-radius:3.5vmin; overflow:hidden;
+            background:linear-gradient(160deg,#aee7ff,#6cc3f0); border:0.8vmin solid #2a77c7; }
+  .ground { position:absolute; left:0; right:0; bottom:0; height:6vmin; background:linear-gradient(#5bb04a,#3a7a2f); }
+  .hero { position:absolute; left:14%; font-size:10vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
+  .obs { position:absolute; font-size:8vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
+  .c17{background:linear-gradient(160deg,#2aa3ff,#0b5bbf)}
   .wrong { -webkit-animation:shake .4s; animation:shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-1.5vmin)} 75%{transform:translateX(1.5vmin)} }
   @-webkit-keyframes shake { 0%,100%{-webkit-transform:translateX(0)} 25%{-webkit-transform:translateX(-1.5vmin)} 75%{-webkit-transform:translateX(1.5vmin)} }
@@ -164,6 +173,7 @@
     <div class="title">Mes Jeux 🎮</div>
     <div class="menu">
       <button class="card c16" onclick="openGame('noel')"><span class="emoji">🎅</span><span class="label">Noël</span></button>
+      <button class="card c10" onclick="openGame('fete')"><span class="emoji">🎉</span><span class="label">Fête</span></button>
       <button class="card c1" onclick="openGame('animaux')"><span class="emoji">🐶</span><span class="label">Animaux</span></button>
       <button class="card c12" onclick="openGame('metiers')"><span class="emoji">🚒</span><span class="label">Métiers</span></button>
       <button class="card c9" onclick="openGame('lettres')"><span class="emoji">🔤</span><span class="label">Lettres</span></button>
@@ -178,6 +188,7 @@
       <button class="card c4" onclick="openGame('moto')"><span class="emoji">🏍️</span><span class="label">Moto</span></button>
       <button class="card c14" onclick="openGame('voiture')"><span class="emoji">🏎️</span><span class="label">Voiture</span></button>
       <button class="card c15" onclick="openGame('avion')"><span class="emoji">✈️</span><span class="label">Avion</span></button>
+      <button class="card c17" onclick="openGame('jump')"><span class="emoji">🦔</span><span class="label">Aventure</span></button>
       <button class="card c13" onclick="openGame('laby')"><span class="emoji">🧀</span><span class="label">Labyrinthe</span></button>
     </div>
   </div>
@@ -198,7 +209,7 @@
    Voix d'explication des commandes, clavier pour les lettres, runner,
    lettres/chiffres/lecture, labyrinthe. */
 
-var stars = 0, loopTimer = null;
+var stars = 0, loopTimer = null, partyTimer = null, feteT = 0;
 
 /* ---- Voix FR : explique les commandes à l'enfant (si le navigateur la gère) ---- */
 var frVoice=null, hasTTS=('speechSynthesis' in window);
@@ -232,7 +243,8 @@ function praise(){ addStar(); sndGood(); confetti(); say(BRAVOS[Math.floor(Math.
 function encourage(){ sndOops(); say('Essaie encore !'); }
 
 /* ---- Navigation ---- */
-function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); loopTimer=null; } document.onkeydown=null; }
+function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); loopTimer=null; }
+  if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } document.onkeydown=null; }
 function show(id){ var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++)s[i].className='screen';
   document.getElementById(id).className='screen active'; }
 function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); }
@@ -252,7 +264,9 @@ function openGame(w){ stopLoops(); audio(); show('game');
   else if(w==='voiture') buildRunner('🏎️','💰','🛢️','C\u2019est parti en voiture ! Appuie sur les flèches pour changer de route, attrape les pièces et évite les obstacles.');
   else if(w==='laby') buildLaby();
   else if(w==='avion') buildFlyer();
+  else if(w==='jump') buildJump();
   else if(w==='noel') buildNoel();
+  else if(w==='fete') buildFete();
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
 function rand(n){ return Math.floor(Math.random()*n); }
@@ -594,6 +608,92 @@ function buildNoel(){
     loopTimer=setTimeout(snow,320); }
   snow(); playNoel();
 }
+
+/* ---- AVENTURE (plateforme façon Sonic/Mario, un seul bouton : sauter) ---- */
+function buildJump(){
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction" id="ins">🔊 Saute et attrape les ⭐</div>'
+    +'<div class="jscene" id="js"><div class="ground"></div><div class="hero" id="hero">🦔</div></div>'
+    +'<div class="controls"><button class="ctrlbtn" id="jump" style="width:46vmin">⬆️ SAUTER</button></div>';
+  var js=document.getElementById('js'), hero=document.getElementById('hero');
+  var groundH=6, y=0, vy=0, onG=true, items=[], step=4, acc=0, spawn=0;
+  function draw(){ hero.style.bottom=(groundH+y)+'vmin'; } draw();
+  function jump(){ if(onG){ vy=4.2; onG=false; tone(520,0,.1,'square',.14); } }
+  document.getElementById('jump').onclick=jump;
+  document.onkeydown=function(e){ var k=e.keyCode||e.which; if(k===32||k===38) jump(); };
+  js.onclick=jump;
+  var txt='Appuie pour sauter ! Saute par-dessus les obstacles et attrape les étoiles.';
+  document.getElementById('ins').onclick=function(){ say(txt); };
+  if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
+  function tick(){ acc++; if(acc>=90 && step<7){acc=0;step+=0.3;}
+    if(!onG){ y+=vy; vy-=0.6; if(y<=0){ y=0; vy=0; onG=true; } draw(); }
+    for(var i=items.length-1;i>=0;i--){ var it=items[i]; it.x-=step; it.el.style.left=it.x+'%';
+      if(!it.done && it.x<19 && it.x>9){
+        if(it.type==='coin'){ if(y>=5){ it.done=true; addStar(); sndGood();
+          if(it.el.parentNode)it.el.parentNode.removeChild(it.el); items.splice(i,1); continue; } }
+        else { if(y<7){ it.done=true; sndOops(); if(step>4)step-=0.6; js.className='jscene wrong';
+          (function(s){ setTimeout(function(){ s.className='jscene'; },400); })(js); } } }
+      if(it.x<-8){ if(it.el.parentNode)it.el.parentNode.removeChild(it.el); items.splice(i,1); } }
+    spawn++; if(spawn>=7 && items.length<4){ spawn=0; var coin=(Math.random()<0.5);
+      var el=document.createElement('div'); el.className='obs';
+      if(coin){ el.innerHTML='⭐'; el.style.bottom=(groundH+10)+'vmin'; }
+      else { el.innerHTML=(Math.random()<0.5?'🌵':'📦'); el.style.bottom=groundH+'vmin'; }
+      el.style.left='105%'; js.appendChild(el);
+      items.push({el:el,x:105,type:(coin?'coin':'obs'),done:false}); }
+    loopTimer=setTimeout(tick,120); }
+  loopTimer=setTimeout(tick,120); say(txt);
+}
+
+/* ---- FÊTE : mini-jeux enchaînés (façon Mario Party), adaptés 5 ans ---- */
+function stopPartyTimers(){ if(loopTimer){clearTimeout(loopTimer);clearInterval(loopTimer);loopTimer=null;}
+  if(partyTimer){clearInterval(partyTimer);clearTimeout(partyTimer);partyTimer=null;} }
+function cdStart(sec,onEnd){ feteT=sec; var e=document.getElementById('cd'); if(e)e.innerHTML=feteT;
+  if(partyTimer)clearInterval(partyTimer);
+  partyTimer=setInterval(function(){ feteT--; var e=document.getElementById('cd'); if(e)e.innerHTML=(feteT>0?feteT:0);
+    if(feteT<=0){ clearInterval(partyTimer); partyTimer=null; onEnd(); } },1000); }
+function miniTap(done){ var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction">👏 Tape vite ! — <span id="cd">8</span></div>'
+    +'<button class="bigbtn" id="tapbtn">👏<br><span id="tcount">0</span></button>';
+  say('Tape le plus vite possible sur le bouton !'); var n=0;
+  document.getElementById('tapbtn').onclick=function(){ n++; document.getElementById('tcount').innerHTML=n;
+    addStar(); tone(600,0,.05,'square',.13); };
+  cdStart(8,function(){ sndGood(); setTimeout(done,700); }); }
+function miniStars(done){ var area=document.getElementById('playArea');
+  var h='<div class="instruction">⭐ Attrape les étoiles ! — <span id="cd">9</span></div><div class="grid3">';
+  for(var r=0;r<3;r++){ h+='<div class="grow">'; for(var c=0;c<3;c++){ h+='<button class="tile" data-i="'+(r*3+c)+'"></button>'; } h+='</div>'; }
+  h+='</div>'; area.innerHTML=h; say('Touche vite les étoiles qui apparaissent !');
+  var holes=area.getElementsByClassName('tile'), cur=-1;
+  for(var i=0;i<holes.length;i++){ holes[i].onclick=function(){ var idx=parseInt(this.getAttribute('data-i'),10);
+    if(idx===cur){ addStar(); sndGood(); this.innerHTML=''; cur=-1; } }; }
+  if(loopTimer){clearTimeout(loopTimer);clearInterval(loopTimer);}
+  function spawn(){ if(cur>=0 && holes[cur]) holes[cur].innerHTML=''; cur=rand(9); holes[cur].innerHTML='⭐'; loopTimer=setTimeout(spawn,800); }
+  spawn();
+  cdStart(9,function(){ if(loopTimer){clearTimeout(loopTimer);loopTimer=null;} sndGood(); setTimeout(done,700); }); }
+function miniCouleur(done){ var area=document.getElementById('playArea'); feteT=9;
+  function round(){ var choix=shuffle(COULEURS.slice()).slice(0,4), cible=choix[rand(4)];
+    var rows=''; for(var r=0;r<2;r++){ rows+='<div class="colrow">'; for(var c=0;c<2;c++){ var col=choix[r*2+c];
+      rows+='<button class="colorblob" data-c="'+col[0]+'" style="background:'+col[1]+'"></button>'; } rows+='</div>'; }
+    area.innerHTML='<div class="instruction">🎨 Touche le <span style="color:'+cible[1]+'">'+cible[0]+'</span> — <span id="cd">'+feteT+'</span></div><div class="colwrap">'+rows+'</div>';
+    var bl=area.getElementsByClassName('colorblob');
+    for(var i=0;i<bl.length;i++){ bl[i].onclick=function(){ if(this.getAttribute('data-c')===cible[0]){ addStar(); sndGood(); round(); }
+      else { var s=this; this.className='colorblob wrong'; setTimeout(function(){s.className='colorblob';},300); } }; } }
+  round(); say('Touche vite la bonne couleur !');
+  if(partyTimer)clearInterval(partyTimer);
+  partyTimer=setInterval(function(){ feteT--; var e=document.getElementById('cd'); if(e)e.innerHTML=(feteT>0?feteT:0);
+    if(feteT<=0){ clearInterval(partyTimer); partyTimer=null; sndGood(); setTimeout(done,700); } },1000); }
+function feteEnd(){ var area=document.getElementById('playArea'); confetti();
+  say('Bravo Noham ! La fête est finie, tu as gagné plein d\u2019étoiles !');
+  area.innerHTML='<div class="instruction">🎉 Bravo Noham !</div><div class="bigpic">🏆</div>'
+    +'<div class="santamsg" style="color:#2b2250">Tu as '+stars+' ⭐ en tout !</div>'
+    +'<button class="ctrlbtn" id="again" style="width:auto;padding:0 5vmin;background:linear-gradient(160deg,#ff7ab8,#c2186a)">▶ Rejouer</button>';
+  document.getElementById('again').onclick=buildFete; }
+function buildFete(){ var seq=shuffle([miniTap,miniStars,miniCouleur]), i=0;
+  function next(){ stopPartyTimers(); if(i>=seq.length){ feteEnd(); return; } seq[i++](next); }
+  var area=document.getElementById('playArea');
+  area.innerHTML='<div class="instruction">🎉 La Fête des mini-jeux !</div><div class="bigpic">🎉</div>'
+    +'<button class="ctrlbtn" id="start" style="width:auto;padding:0 5vmin;background:linear-gradient(160deg,#ff7ab8,#c2186a)">▶ Commencer</button>';
+  say('C\u2019est la fête des mini-jeux ! Touche commencer, Noham !');
+  document.getElementById('start').onclick=function(){ i=0; next(); }; }
 </script>
 </body>
 </html>
