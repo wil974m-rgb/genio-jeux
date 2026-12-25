@@ -26,9 +26,10 @@
            font-weight:bold; color:#b8860b; box-shadow:0 0.8vmin 0 #ffe08a; }
 
   #home { text-align:center; }
-  .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0;
-               display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .title { font-size:5.5vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; margin-bottom:1.5vmin; }
+  .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0; overflow-y:auto;
+               -webkit-overflow-scrolling:touch; text-align:center; padding:3vmin 1vmin 7vmin; }
+  .title { font-size:5.5vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; margin-bottom:0.5vmin; }
+  .cat-title { color:#fff; font-size:3.4vmin; font-weight:bold; text-shadow:0 0.4vmin 0 #6d5ac0; margin:2.2vmin 0 0.4vmin; }
   .menu { display:flex; justify-content:center; flex-wrap:wrap; max-width:96vw; }
   .card { width:20vw; max-width:150px; margin:0.6vmin 0.7vw; border:0; border-radius:2.8vmin;
           padding:1.3vmin 0.8vmin; cursor:pointer; color:#fff; box-shadow:0 0.9vmin 0 rgba(0,0,0,.18);
@@ -171,24 +172,38 @@
 <section id="home" class="screen active">
   <div class="home-wrap">
     <div class="title">Mes Jeux 🎮</div>
+
+    <div class="cat-title">🎄 Fête</div>
     <div class="menu">
       <button class="card c16" onclick="openGame('noel')"><span class="emoji">🎅</span><span class="label">Noël</span></button>
       <button class="card c10" onclick="openGame('fete')"><span class="emoji">🎉</span><span class="label">Fête</span></button>
-      <button class="card c1" onclick="openGame('animaux')"><span class="emoji">🐶</span><span class="label">Animaux</span></button>
-      <button class="card c12" onclick="openGame('metiers')"><span class="emoji">🚒</span><span class="label">Métiers</span></button>
+    </div>
+
+    <div class="cat-title">📚 Apprendre</div>
+    <div class="menu">
       <button class="card c9" onclick="openGame('lettres')"><span class="emoji">🔤</span><span class="label">Lettres</span></button>
       <button class="card c10" onclick="openGame('chiffres')"><span class="emoji">🔢</span><span class="label">Chiffres</span></button>
       <button class="card c2" onclick="openGame('lecture')"><span class="emoji">📖</span><span class="label">Lecture</span></button>
       <button class="card c6" onclick="openGame('compter')"><span class="emoji">🧮</span><span class="label">Compter</span></button>
       <button class="card c3" onclick="openGame('couleurs')"><span class="emoji">🎨</span><span class="label">Couleurs</span></button>
       <button class="card c11" onclick="openGame('formes')"><span class="emoji">🔷</span><span class="label">Formes</span></button>
+    </div>
+
+    <div class="cat-title">🔎 Découvrir</div>
+    <div class="menu">
+      <button class="card c1" onclick="openGame('animaux')"><span class="emoji">🐶</span><span class="label">Animaux</span></button>
+      <button class="card c12" onclick="openGame('metiers')"><span class="emoji">🚒</span><span class="label">Métiers</span></button>
       <button class="card c8" onclick="openGame('paires')"><span class="emoji">🧩</span><span class="label">Paires</span></button>
       <button class="card c7" onclick="openGame('piano')"><span class="emoji">🎹</span><span class="label">Piano</span></button>
-      <button class="card c5" onclick="openGame('taupe')"><span class="emoji">🐭</span><span class="label">Taupe</span></button>
+    </div>
+
+    <div class="cat-title">🎮 Jouer</div>
+    <div class="menu">
       <button class="card c4" onclick="openGame('moto')"><span class="emoji">🏍️</span><span class="label">Moto</span></button>
       <button class="card c14" onclick="openGame('voiture')"><span class="emoji">🏎️</span><span class="label">Voiture</span></button>
       <button class="card c15" onclick="openGame('avion')"><span class="emoji">✈️</span><span class="label">Avion</span></button>
       <button class="card c17" onclick="openGame('jump')"><span class="emoji">🦔</span><span class="label">Aventure</span></button>
+      <button class="card c5" onclick="openGame('taupe')"><span class="emoji">🐭</span><span class="label">Taupe</span></button>
       <button class="card c13" onclick="openGame('laby')"><span class="emoji">🧀</span><span class="label">Labyrinthe</span></button>
     </div>
   </div>
