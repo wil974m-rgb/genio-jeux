@@ -162,6 +162,18 @@
              font-size:2.6vmin; padding:1vmin 2.4vmin; margin:0 0.6vmin; cursor:pointer; box-shadow:0 0.6vmin 0 rgba(0,0,0,.15); }
   .badges { color:#fff; font-size:3.6vmin; font-weight:bold; margin-bottom:0.5vmin; text-shadow:0 0.3vmin 0 #6d5ac0; }
   .badge { opacity:0.25; margin:0 0.4vmin; } .badge.on { opacity:1; }
+  .mascot { margin:1.5vmin auto 0; max-width:88vmin; }
+  .bubble { display:inline-block; background:#fff; color:#2b2250; border-radius:3vmin; padding:1.2vmin 3vmin;
+            font-size:2.9vmin; font-weight:bold; box-shadow:0 0.8vmin 0 rgba(0,0,0,.15); max-width:82vmin; margin-bottom:0.8vmin; }
+  .face { font-size:12vmin; line-height:1; cursor:pointer; -webkit-animation:bob 1.4s ease-in-out infinite; animation:bob 1.4s ease-in-out infinite; }
+  .plus1 { position:fixed; font-size:4.2vmin; font-weight:bold; color:#ffd60a; text-shadow:0 0.3vmin 0 #b8860b; z-index:60; pointer-events:none;
+           -webkit-animation:rise .9s ease-out forwards; animation:rise .9s ease-out forwards; }
+  @keyframes rise { from{transform:translateY(0);opacity:1} to{transform:translateY(-10vmin);opacity:0} }
+  @-webkit-keyframes rise { from{-webkit-transform:translateY(0);opacity:1} to{-webkit-transform:translateY(-10vmin);opacity:0} }
+  #bg { position:fixed; top:0; left:0; right:0; bottom:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .deco { position:absolute; opacity:.35; -webkit-animation:floatY 6s ease-in-out infinite; animation:floatY 6s ease-in-out infinite; }
+  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3vmin)} }
+  @-webkit-keyframes floatY { 0%,100%{-webkit-transform:translateY(0)} 50%{-webkit-transform:translateY(-3vmin)} }
   .slots { margin:1.2vmin 0; }
   .slot { display:inline-block; min-width:9vmin; font-size:9vmin; font-weight:bold; color:#fff; margin:0 0.5vmin; text-shadow:0 0.4vmin 0 #6d5ac0; }
   .letrow { display:flex; justify-content:center; flex-wrap:wrap; max-width:84vmin; }
@@ -207,6 +219,13 @@
 </style>
 </head>
 <body>
+<div id="bg">
+  <span class="deco" style="left:6%;top:14%;font-size:8vmin">☁️</span>
+  <span class="deco" style="left:78%;top:9%;font-size:7vmin;-webkit-animation-delay:1.5s;animation-delay:1.5s">☁️</span>
+  <span class="deco" style="left:20%;top:72%;font-size:5vmin;-webkit-animation-delay:.8s;animation-delay:.8s">⭐</span>
+  <span class="deco" style="left:88%;top:64%;font-size:5vmin;-webkit-animation-delay:2s;animation-delay:2s">⭐</span>
+  <span class="deco" style="left:50%;top:86%;font-size:4vmin;-webkit-animation-delay:1.2s;animation-delay:1.2s">✨</span>
+</div>
 
 <section id="home" class="screen active">
   <div class="home-wrap">
@@ -214,8 +233,13 @@
     <div class="hrow">
       <button class="minibtn" id="fsBtn">⛶ Plein écran</button>
       <button class="minibtn" id="muteBtn">🔈 Son</button>
+      <button class="minibtn" id="musicBtn">🎵 Musique</button>
     </div>
     <div id="badges" class="badges"></div>
+    <div class="mascot">
+      <div class="bubble" id="bubble">Coucou Noham ! On joue ? 🦊</div>
+      <div class="face" id="mascot">🦊</div>
+    </div>
 
     <div class="cat-title">🎄 Fête</div>
     <div class="menu">
@@ -309,7 +333,7 @@ function sndOops(){ tone(300,0,.18,'sine',.18); tone(220,.14,.22,'sine',.18); }
 
 /* ---- Récompenses ---- */
 function addStar(){ stars++; var el=document.getElementById('starCount'); if(el)el.innerHTML=stars;
-  try{ localStorage.setItem('noham_stars',stars); }catch(e){} }
+  try{ localStorage.setItem('noham_stars',stars); }catch(e){} popPlus(); }
 function confetti(){ var fx=document.getElementById('fx'), bits=['🎉','⭐','✨','🌟','🎊','💛','💙','💜'];
   for(var i=0;i<18;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
     c.innerHTML=bits[Math.floor(Math.random()*bits.length)]; c.style.left=(Math.random()*100)+'vw';
@@ -324,7 +348,7 @@ function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loop
   if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } document.onkeydown=null; }
 function show(id){ var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++)s[i].className='screen';
   document.getElementById(id).className='screen active'; }
-function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); renderBadges(); }
+function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); renderBadges(); mascotGreet(); }
 function openGame(w){ stopLoops(); audio(); show('game');
   if(w==='animaux') buildNamed(ANIMAUX,'Touche un animal pour entendre son nom !');
   else if(w==='metiers') buildNamed(METIERS,'Touche un métier pour entendre son nom !');
@@ -1045,11 +1069,40 @@ function renderBadges(){ var el=document.getElementById('badges'); if(!el) retur
   for(var i=0;i<defs.length;i++){ h+='<span class="badge'+(stars>=defs[i][0]?' on':'')+'">'+defs[i][1]+'</span>'; }
   el.innerHTML=h; }
 function updateMute(){ var mb=document.getElementById('muteBtn'); if(mb) mb.innerHTML=(muted?'🔇 Muet':'🔈 Son'); }
+/* ---- Musique de fond (chiptune) + mascotte parlante (blips) + popups ---- */
+var musicOn=true; try{ musicOn=(localStorage.getItem('noham_music')!=='0'); }catch(e){}
+var musicTimer=null, mstep=0;
+var MEL=[523,659,784,880,784,659,587,659,523,659,784,1047,988,784,659,523];
+var BASS=[131,131,196,165];
+function mtone(freq,dur,type,vol){ var a=audio(); if(!a)return; try{ var o=a.createOscillator(),g=a.createGain();
+  o.type=type; o.frequency.value=freq; o.connect(g); g.connect(a.destination); var t=a.currentTime;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.start(t); o.stop(t+dur+0.03);}catch(e){} }
+function musicTick(){ if(musicOn && !muted){ mtone(MEL[mstep%MEL.length],0.2,'square',0.045);
+    if(mstep%2===0) mtone(BASS[(mstep>>1)%BASS.length],0.34,'triangle',0.05); mstep++; }
+  musicTimer=setTimeout(musicTick,235); }
+function startMusic(){ if(!musicTimer) musicTick(); }
+function updateMusicBtn(){ var b=document.getElementById('musicBtn'); if(b) b.innerHTML=(musicOn?'🎵 Musique':'🎵 Musique ✕'); }
+function beepSpeak(t){ if(muted)return; var n=Math.min(14,Math.max(3,Math.round((t?t.length:8)/4)));
+  for(var i=0;i<n;i++){ (function(k){ setTimeout(function(){ tone(400+(k%5)*70,0,.06,'square',.11); },k*105); })(i); } }
+var MASCOT=['Coucou Noham ! On va bien s\u2019amuser !','Choisis un jeu, je suis avec toi !',
+  'Tu es un champion, Noham !','On apprend en jouant ? Allez, hop !','Clique sur un jeu que tu aimes !',
+  'Waouh, tu gagnes plein d\u2019étoiles !'];
+function mascotSay(t){ var b=document.getElementById('bubble'); if(b) b.innerHTML=t+' 🦊'; beepSpeak(t); say(t); }
+function mascotGreet(){ mascotSay(MASCOT[rand(MASCOT.length)]); }
+function popPlus(){ var sc=document.querySelector('.stars'); if(!sc) return; var r=sc.getBoundingClientRect();
+  if(!r || r.width===0) return; var p=document.createElement('div'); p.className='plus1'; p.innerHTML='+1 ⭐';
+  p.style.left=(r.left+r.width/2-18)+'px'; p.style.top=(r.bottom+2)+'px'; document.body.appendChild(p);
+  setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); },900); }
 (function init(){
   var fs=document.getElementById('fsBtn'), mb=document.getElementById('muteBtn');
   if(fs) fs.onclick=function(){ try{ var el=document.documentElement;
     if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }catch(e){} };
   if(mb){ updateMute(); mb.onclick=function(){ muted=!muted; try{localStorage.setItem('noham_muted',muted?'1':'0');}catch(e){} updateMute(); if(!muted) tone(660,0,.1,'triangle',.2); }; }
+  var music=document.getElementById('musicBtn');
+  if(music){ updateMusicBtn(); music.onclick=function(){ musicOn=!musicOn; try{localStorage.setItem('noham_music',musicOn?'1':'0');}catch(e){} updateMusicBtn(); audio(); }; }
+  var mf=document.getElementById('mascot'); if(mf) mf.onclick=mascotGreet;
+  startMusic();
   renderBadges();
 })();
 </script>
