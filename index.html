@@ -328,11 +328,14 @@ function vslug(s){ s=(s||'').replace(/\u2019/g,"'").replace(/\u0153/g,'oe').repl
   s=s.replace(/[^a-z0-9]+/g,'_'); return s.replace(/^_+|_+$/g,''); }
 function _vplay(a,buf,rate){ try{ if(_vcur){ try{_vcur.stop();}catch(e){} } var s=a.createBufferSource(); s.buffer=buf;
   if(rate) s.playbackRate.value=rate; var g=a.createGain(); g.gain.value=1; s.connect(g); g.connect(a.destination); s.start(0); _vcur=s; }catch(e){} }
+function _fetchClip(a,sl,rate,exts,i){
+  if(i>=exts.length) return;
+  try{ var x=new XMLHttpRequest(); x.open('GET',VOICE_BASE+sl+exts[i],true); x.responseType='arraybuffer';
+    x.onload=function(){ if(x.status>=200&&x.status<300&&x.response){ try{ a.decodeAudioData(x.response,function(b){ _vcache[sl]=b; _vplay(a,b,rate); },function(){ _fetchClip(a,sl,rate,exts,i+1); }); }catch(e){ _fetchClip(a,sl,rate,exts,i+1); } } else { _fetchClip(a,sl,rate,exts,i+1); } };
+    x.onerror=function(){ _fetchClip(a,sl,rate,exts,i+1); }; x.send(); }catch(e){} }
 function playClip(sl,rate){ var a=audio(); if(!a) return false;
   if(_vcache[sl]){ _vplay(a,_vcache[sl],rate); return true; }
-  try{ var x=new XMLHttpRequest(); x.open('GET',VOICE_BASE+sl+'.wav',true); x.responseType='arraybuffer';
-    x.onload=function(){ if(x.status>=200&&x.status<300&&x.response){ try{ a.decodeAudioData(x.response,function(b){ _vcache[sl]=b; _vplay(a,b,rate); },function(){}); }catch(e){} } };
-    x.onerror=function(){}; x.send(); return true; }catch(e){ return false; } }
+  _fetchClip(a,sl,rate,['.mp3','.wav'],0); return true; }
 function say(t,rate,pitch){ if(muted) return; try{ audio(); }catch(e){}
   var sl=vslug(t); if(window.VOICE_SET[sl]){ playClip(sl,(pitch!==undefined&&pitch<0.9)?0.9:0); return; }
   if(!hasTTS) return; try{ speechSynthesis.cancel();
