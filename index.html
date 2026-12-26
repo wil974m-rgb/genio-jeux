@@ -219,6 +219,33 @@
   @keyframes fall { to { transform:translateY(120vh) rotate(540deg); opacity:0; } }
   @-webkit-keyframes fall { to { -webkit-transform:translateY(120vh) rotate(540deg); opacity:0; } }
   .kbdf{ outline:0.8vmin solid #ffd60a !important; outline-offset:0.3vmin; }
+
+.menu-top{display:flex;align-items:center;justify-content:space-between;padding:1vmin 2.2vmin;gap:1vmin}
+.menu-top .title{font-size:4.4vmin;margin:0;color:#fff;font-weight:bold;text-shadow:0 0.4vmin 0 #6d5ac0}
+.menu-ctrls{display:flex;align-items:center;gap:1.1vmin}
+.iconbtn{font-size:3.2vmin;background:rgba(255,255,255,0.22);border:0;border-radius:2vmin;width:7.4vmin;height:7.4vmin;color:#fff;cursor:pointer}
+.iconbtn:active{transform:scale(0.94)}
+.starbtn{font-size:3.4vmin;background:rgba(255,214,10,0.28);border:0;border-radius:2vmin;padding:0 2.2vmin;height:7.4vmin;color:#fff;font-weight:bold;cursor:pointer}
+.mascotline{display:flex;align-items:center;gap:1.4vmin;justify-content:center;margin:0.2vmin 0 1.2vmin}
+.mascotline .face{font-size:6vmin}
+.mascotline .bubble{background:rgba(20,24,48,0.42);color:#fff;padding:0.7vmin 2.2vmin;border-radius:3vmin;font-size:3.4vmin;font-weight:bold}
+.hubgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.2vmin;padding:0 2.2vmin}
+.hubtile{flex:0 0 27%;min-width:27%;min-height:29vh;border:0;border-radius:4vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.6vmin;color:#fff;box-shadow:0 1vmin 0 rgba(0,0,0,.18);cursor:pointer}
+.hubtile .hemoji{font-size:11vmin;line-height:1}
+.hubtile .hlabel{font-size:4.2vmin;font-weight:800;text-shadow:0 0.3vmin 0 rgba(0,0,0,.25)}
+.hubtile:active{transform:scale(0.97)}
+.hubtile.kbdf{outline:0.8vmin solid #ffd60a}
+.catbar{display:flex;align-items:center;gap:2vmin;padding:1vmin 2.2vmin}
+.backbtn{font-size:4.4vmin;background:rgba(255,255,255,0.25);border:0;border-radius:2.4vmin;width:12vmin;height:9.4vmin;color:#fff;cursor:pointer}
+.backbtn:active{transform:scale(0.95)}
+.catname{font-size:5.2vmin;font-weight:800;color:#fff;text-shadow:0 0.4vmin 0 #6d5ac0;flex:1;text-align:left}
+.pager{display:flex;align-items:center;gap:1.2vmin;font-size:3.6vmin;color:#fff;font-weight:bold}
+.pager button{font-size:3.8vmin;background:rgba(255,255,255,0.25);border:0;border-radius:2vmin;width:11vmin;height:9.4vmin;color:#fff;cursor:pointer}
+.pager button:disabled{opacity:0.3}
+.gamegrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.2vmin;padding:0 2.2vmin}
+.gamegrid .card{flex:0 0 27%;min-width:27%;min-height:17.5vh}
+.gamegrid .card .emoji{font-size:10.5vmin}
+.gamegrid .card .label{font-size:3.2vmin}
 </style>
 </head>
 <body>
@@ -333,71 +360,32 @@
 </div>
 
 <section id="home" class="screen active">
-  <div class="home-wrap">
-    <div class="title">Les jeux de Noham 🎮</div>
-    <div class="hrow">
-      <button class="minibtn" id="fsBtn">⛶ Plein écran</button>
-      <button class="minibtn" id="muteBtn">🔈 Son</button>
-      <button class="minibtn" id="musicBtn">🎵 Musique</button>
+  <div class="home-wrap" id="homeWrap">
+    <div class="menu-top">
+      <div class="title" id="homeTitle">🦊 Les jeux de Noham</div>
+      <div class="menu-ctrls">
+        <button class="iconbtn" id="muteBtn" title="Son">🔈</button>
+        <button class="iconbtn" id="musicBtn" title="Musique">🎵</button>
+        <button class="iconbtn" id="fsBtn" title="Plein écran">⛶</button>
+        <button class="starbtn" id="starBtn">⭐ <span id="homeStars">0</span></button>
+      </div>
     </div>
-    <div id="badges" class="badges"></div>
-    <div class="mascot">
-      <div class="bubble" id="bubble">Coucou Noham ! On joue ? 🦊</div>
-      <div class="face" id="mascot">🦊</div>
+    <div id="catHome">
+      <div class="mascotline"><span class="face" id="mascot">🦊</span><span class="bubble" id="bubble">On joue, Noham ?</span></div>
+      <div class="hubgrid" id="hubGrid"></div>
     </div>
-
-    <div class="cat-title">🎄 Fête</div>
-    <div class="menu">
-      <button class="card c16" onclick="openGame('noel')"><span class="emoji">🎅</span><span class="label">Noël</span></button>
-      <button class="card c10" onclick="openGame('fete')"><span class="emoji">🎉</span><span class="label">Fête</span></button>
+    <div id="catView" style="display:none">
+      <div class="catbar">
+        <button class="backbtn" onclick="menuHome()">🏠</button>
+        <span class="catname" id="catName"></span>
+        <div class="pager" id="pager"></div>
+      </div>
+      <div class="gamegrid" id="gameGrid"></div>
     </div>
-
-    <div class="cat-title">📚 Apprendre</div>
-    <div class="menu">
-      <button class="card c9" onclick="openGame('lettres')"><span class="emoji">🔤</span><span class="label">Lettres</span></button>
-      <button class="card c10" onclick="openGame('chiffres')"><span class="emoji">🔢</span><span class="label">Chiffres</span></button>
-      <button class="card c2" onclick="openGame('lecture')"><span class="emoji">📖</span><span class="label">Lecture</span></button>
-      <button class="card c6" onclick="openGame('compter')"><span class="emoji">🧮</span><span class="label">Compter</span></button>
-      <button class="card c3" onclick="openGame('couleurs')"><span class="emoji">🎨</span><span class="label">Couleurs</span></button>
-      <button class="card c11" onclick="openGame('formes')"><span class="emoji">🔷</span><span class="label">Formes</span></button>
-      <button class="card c9" onclick="openGame('prenom')"><span class="emoji">🅰️</span><span class="label">Mon prénom</span></button>
-      <button class="card c2" onclick="openGame('syllabes')"><span class="emoji">🗣️</span><span class="label">Syllabes</span></button>
-      <button class="card c3" onclick="openGame('contraires')"><span class="emoji">↔️</span><span class="label">Contraires</span></button>
-      <button class="card c6" onclick="openGame('heure')"><span class="emoji">🕐</span><span class="label">L'heure</span></button>
-      <button class="card c14" onclick="openGame('domino')"><span class="emoji">🎲</span><span class="label">Domino</span></button>
-    </div>
-
-    <div class="cat-title">🎨 Créer</div>
-    <div class="menu">
-      <button class="card c11" onclick="openGame('coloriage')"><span class="emoji">🖍️</span><span class="label">Coloriage</span></button>
-      <button class="card c8" onclick="openGame('dessin')"><span class="emoji">✏️</span><span class="label">Dessin</span></button>
-    </div>
-
-    <div class="cat-title">🔎 Découvrir</div>
-    <div class="menu">
-      <button class="card c1" onclick="openGame('animaux')"><span class="emoji">🐶</span><span class="label">Animaux</span></button>
-      <button class="card c12" onclick="openGame('metiers')"><span class="emoji">🚒</span><span class="label">Métiers</span></button>
-      <button class="card c8" onclick="openGame('paires')"><span class="emoji">🧩</span><span class="label">Paires</span></button>
-      <button class="card c7" onclick="openGame('piano')"><span class="emoji">🎹</span><span class="label">Piano</span></button>
-    </div>
-
-    <div class="cat-title">🎮 Jouer</div>
-    <div class="menu">
-      <button class="card c4" onclick="openGame('moto')"><span class="emoji">🏍️</span><span class="label">Moto</span></button>
-      <button class="card c14" onclick="openGame('voiture')"><span class="emoji">🏎️</span><span class="label">Voiture</span></button>
-      <button class="card c15" onclick="openGame('avion')"><span class="emoji">✈️</span><span class="label">Avion</span></button>
-      <button class="card c17" onclick="openGame('jump')"><span class="emoji">🦔</span><span class="label">Aventure</span></button>
-      <button class="card c5" onclick="openGame('taupe')"><span class="emoji">🐭</span><span class="label">Taupe</span></button>
-      <button class="card c13" onclick="openGame('laby')"><span class="emoji">🧀</span><span class="label">Labyrinthe</span></button>
-      <button class="card c5" onclick="openGame('ballons')"><span class="emoji">🎈</span><span class="label">Ballons</span></button>
-      <button class="card c4" onclick="openGame('peche')"><span class="emoji">🐠</span><span class="label">Pêche</span></button>
-      <button class="card c1" onclick="openGame('nourris')"><span class="emoji">🐶</span><span class="label">Nourris</span></button>
-      <button class="card c3" onclick="openGame('puzzle')"><span class="emoji">🧩</span><span class="label">Puzzle</span></button>
-      <button class="card c17" onclick="location.href='nes.html'"><span class="emoji">🎮</span><span class="label">NES</span></button>
-    </div>
+    <div class="title" style="position:absolute;left:-999px;top:0" id="title">.</div>
+    <div id="badges" class="badges" style="display:none"></div>
   </div>
 </section>
-
 <section id="game" class="screen">
   <div class="topbar">
     <button class="btn-home" onclick="goHome()">🏠</button>
@@ -459,7 +447,7 @@ function sndGood(){ tone(523,0,.15,'triangle'); tone(659,.12,.15,'triangle'); to
 function sndOops(){ tone(300,0,.18,'sine',.18); tone(220,.14,.22,'sine',.18); }
 
 /* ---- Récompenses ---- */
-function addStar(){ stars++; var el=document.getElementById('starCount'); if(el)el.innerHTML=stars;
+function addStar(){ stars++; var el=document.getElementById('starCount'); if(el)el.innerHTML=stars; var el2=document.getElementById('homeStars'); if(el2)el2.innerHTML=stars;
   try{ localStorage.setItem('noham_stars',stars); }catch(e){} popPlus(); }
 function confetti(){ var fx=document.getElementById('fx'), bits=['🎉','⭐','✨','🌟','🎊','💛','💙','💜'];
   for(var i=0;i<18;i++){ (function(){ var c=document.createElement('div'); c.className='confetti';
@@ -475,7 +463,7 @@ function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loop
   if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } window._gameKeys=false; window._kbdFocus=-1; document.onkeydown=null; document.onkeyup=null; }
 function show(id){ var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++)s[i].className='screen';
   document.getElementById(id).className='screen active'; }
-function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); renderBadges(); mascotGreet(); }
+function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); menuHome(); var hs=document.getElementById('homeStars'); if(hs)hs.innerHTML=stars; renderBadges(); mascotGreet(); }
 function openGame(w){ stopLoops(); audio(); show('game');
   if(w==='animaux') buildNamed(ANIMAUX,'Touche un animal pour entendre son nom !');
   else if(w==='metiers') buildNamed(METIERS,'Touche un métier pour entendre son nom !');
@@ -1195,7 +1183,56 @@ function renderBadges(){ var el=document.getElementById('badges'); if(!el) retur
   var defs=[[10,'🥉'],[25,'🥈'],[50,'🥇'],[100,'🏆'],[200,'👑']]; var h='⭐ '+stars+'   ';
   for(var i=0;i<defs.length;i++){ h+='<span class="badge'+(stars>=defs[i][0]?' on':'')+'">'+defs[i][1]+'</span>'; }
   el.innerHTML=h; }
-function updateMute(){ var mb=document.getElementById('muteBtn'); if(mb) mb.innerHTML=(muted?'🔇 Muet':'🔈 Son'); }
+/* ===== MENU 2 NIVEAUX (hubs -> jeux) — refonte UX ===== */
+var CATS=[
+ {n:'\ud83c\udfae Jouer', bg:'linear-gradient(160deg,#3bb0ff,#1d7fe0)', ic:'\ud83c\udfae', g:[['moto','\ud83c\udfcd\ufe0f','Moto'],['voiture','\ud83c\udfce\ufe0f','Voiture'],['avion','\u2708\ufe0f','Avion'],['jump','\ud83e\udd94','Aventure'],['taupe','\ud83d\udc2d','Taupe'],['laby','\ud83e\uddc0','Labyrinthe'],['ballons','\ud83c\udf88','Ballons'],['peche','\ud83d\udc20','P\u00eache'],['nourris','\ud83d\udc36','Nourris'],['puzzle','\ud83e\udde9','Puzzle'],['nes','\ud83c\udfae','NES']]},
+ {n:'\ud83d\udcda Apprendre', bg:'linear-gradient(160deg,#ffb04d,#f0871d)', ic:'\ud83d\udcda', g:[['lettres','\ud83d\udd24','Lettres'],['chiffres','\ud83d\udd22','Chiffres'],['lecture','\ud83d\udcd6','Lecture'],['compter','\ud83e\uddee','Compter'],['couleurs','\ud83c\udfa8','Couleurs'],['formes','\ud83d\udd37','Formes'],['prenom','\ud83c\udd70\ufe0f','Mon pr\u00e9nom'],['syllabes','\ud83d\udde3\ufe0f','Syllabes'],['contraires','\u2194\ufe0f','Contraires'],['heure','\ud83d\udd50','L\u2019heure'],['domino','\ud83c\udfb2','Domino']]},
+ {n:'\ud83c\udfa8 Cr\u00e9er', bg:'linear-gradient(160deg,#ff8fc3,#e24e94)', ic:'\ud83c\udfa8', g:[['coloriage','\ud83d\udd8d\ufe0f','Coloriage'],['dessin','\u270f\ufe0f','Dessin']]},
+ {n:'\ud83d\udd0e D\u00e9couvrir', bg:'linear-gradient(160deg,#54d17a,#2f9d4f)', ic:'\ud83d\udd0e', g:[['animaux','\ud83d\udc36','Animaux'],['metiers','\ud83d\ude92','M\u00e9tiers'],['paires','\ud83e\udde9','Paires'],['piano','\ud83c\udfb9','Piano']]},
+ {n:'\ud83c\udf84 F\u00eate', bg:'linear-gradient(160deg,#ff8a8a,#e63946)', ic:'\ud83c\udf84', g:[['noel','\ud83c\udf85','No\u00ebl'],['fete','\ud83c\udf89','F\u00eate']]}
+];
+var _catIdx=-1,_page=0,PER=6,_menuView='hub',_menuFocus=-1;
+function launchGame(slug){ if(slug==='nes'){ location.href='nes.html'; return; } openGame(slug); }
+function renderHubs(){ var el=document.getElementById('hubGrid'); if(!el)return; var h='';
+  for(var i=0;i<CATS.length;i++){ h+='<button class="hubtile" data-i="'+i+'" style="background:'+CATS[i].bg+'"><span class="hemoji">'+CATS[i].ic+'</span><span class="hlabel">'+CATS[i].n.replace(/^\S+\s/,'')+'</span></button>'; }
+  el.innerHTML=h; var b=el.getElementsByClassName('hubtile');
+  for(var k=0;k<b.length;k++){ b[k].onclick=function(){ openCat(parseInt(this.getAttribute('data-i'),10)); }; } }
+function menuSetView(v){ var a=document.getElementById('catHome'),c=document.getElementById('catView'); if(a)a.style.display=(v==='hub'?'':'none'); if(c)c.style.display=(v==='cat'?'':'none'); _menuView=v; }
+function openCat(i){ _catIdx=i; _page=0; var cn=document.getElementById('catName'); if(cn)cn.innerHTML=CATS[i].n; menuSetView('cat'); renderGames(); _menuFocus=-1; try{tone(560,0,.08,'square',.12);}catch(e){} }
+function renderGames(){ if(_catIdx<0)return; var c=CATS[_catIdx],el=document.getElementById('gameGrid'); if(!el)return;
+  var start=_page*PER,items=c.g.slice(start,start+PER),h='';
+  for(var i=0;i<items.length;i++){ h+='<button class="card" data-s="'+items[i][0]+'"><span class="emoji">'+items[i][1]+'</span><span class="label">'+items[i][2]+'</span></button>'; }
+  el.innerHTML=h; var b=el.getElementsByClassName('card');
+  for(var k=0;k<b.length;k++){ b[k].onclick=function(){ launchGame(this.getAttribute('data-s')); }; }
+  var pages=Math.ceil(c.g.length/PER),pg=document.getElementById('pager');
+  if(pg){ if(pages>1){ pg.innerHTML='<button id="pgp">\u25c0</button><span>'+(_page+1)+'/'+pages+'</span><button id="pgn">\u25b6</button>';
+      var pp=document.getElementById('pgp'),pn=document.getElementById('pgn'); pp.disabled=(_page===0); pn.disabled=(_page>=pages-1);
+      pp.onclick=function(){ if(_page>0){_page--;renderGames();_menuFocus=-1;} }; pn.onclick=function(){ if(_page<pages-1){_page++;renderGames();_menuFocus=-1;} };
+    } else pg.innerHTML=''; } }
+function menuHome(){ menuSetView('hub'); _menuFocus=-1; }
+function _menuTiles(){ var el=document.getElementById(_menuView==='hub'?'hubGrid':'gameGrid'); if(!el)return[]; return el.getElementsByClassName(_menuView==='hub'?'hubtile':'card'); }
+function _menuPaint(){ var t=_menuTiles(); for(var i=0;i<t.length;i++){ t[i].className=t[i].className.replace(' kbdf',''); } if(_menuFocus>=0&&t[_menuFocus]) t[_menuFocus].className+=' kbdf'; }
+function menuKbd(e){ var hs=document.getElementById('home'); if(!hs||hs.className.indexOf('active')<0)return;
+  var dov=document.getElementById('diagOverlay'); if(dov&&dov.style.display!=='none')return;
+  var rov=document.getElementById('rewOverlay'); if(rov&&rov.style.display!=='none')return;
+  var k=e.keyCode||e.which,t=_menuTiles(),cols=3;
+  if(k===8||k===27){ if(_menuView==='cat'){ menuHome(); if(e.preventDefault)e.preventDefault(); } return; }
+  if(!t.length)return;
+  if(_menuFocus<0){ if(k>=37&&k<=40){ _menuFocus=0; _menuPaint(); if(e.preventDefault)e.preventDefault(); } return; }
+  if(k===39){ if(_menuFocus<t.length-1){ _menuFocus++; } else if(_menuView==='cat'){ var pg=Math.ceil(CATS[_catIdx].g.length/PER); if(_page<pg-1){ _page++; renderGames(); _menuFocus=0; _menuPaint(); if(e.preventDefault)e.preventDefault(); return; } } _menuPaint(); if(e.preventDefault)e.preventDefault(); }
+  else if(k===37){ if(_menuFocus>0){ _menuFocus--; } else if(_menuView==='cat'&&_page>0){ _page--; renderGames(); _menuFocus=0; } _menuPaint(); if(e.preventDefault)e.preventDefault(); }
+  else if(k===40){ if(_menuFocus+cols<t.length){ _menuFocus+=cols; _menuPaint(); if(e.preventDefault)e.preventDefault(); } }
+  else if(k===38){ if(_menuFocus-cols>=0){ _menuFocus-=cols; _menuPaint(); if(e.preventDefault)e.preventDefault(); } }
+  else if(k===13||k===32){ if(t[_menuFocus]){ t[_menuFocus].click(); if(e.preventDefault)e.preventDefault(); } } }
+function showRewards(){ var ov=document.getElementById('rewOverlay');
+  if(!ov){ ov=document.createElement('div'); ov.id='rewOverlay'; ov.style.cssText='position:fixed;inset:0;background:rgba(14,18,46,0.93);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;color:#fff;text-align:center';
+    ov.innerHTML='<div style="font-size:7vmin;font-weight:800">\ud83c\udfc6 Mes r\u00e9compenses</div><div id="rewBody" style="font-size:9vmin"></div><button style="font-size:4.4vmin;background:#c0392b;color:#fff;border:0;border-radius:3vmin;padding:1.4vmin 6vmin" id="rewClose">Fermer \u2715</button>';
+    document.body.appendChild(ov); document.getElementById('rewClose').onclick=function(){ ov.style.display='none'; }; }
+  ov.style.display='flex'; var defs=[[10,'\ud83e\udd49'],[25,'\ud83e\udd48'],[50,'\ud83e\udd47'],[100,'\ud83c\udfc6'],[200,'\ud83d\udc51']];
+  var h='<div style="font-size:6vmin;margin-bottom:1vmin">\u2b50 '+stars+'</div>'; for(var i=0;i<defs.length;i++){ h+='<span style="opacity:'+(stars>=defs[i][0]?1:0.22)+';margin:0 1.2vmin">'+defs[i][1]+'</span>'; }
+  var rb=document.getElementById('rewBody'); if(rb)rb.innerHTML=h; }
+
+function updateMute(){ var mb=document.getElementById('muteBtn'); if(mb) mb.innerHTML=(muted?'🔇':'🔈'); }
 /* ---- Musique de fond (chiptune) + mascotte parlante (blips) + popups ---- */
 var musicOn=true; try{ musicOn=(localStorage.getItem('noham_music')!=='0'); }catch(e){}
 var musicTimer=null, mstep=0;
@@ -1209,7 +1246,7 @@ function musicTick(){ if(musicOn && !muted){ mtone(MEL[mstep%MEL.length],0.2,'sq
     if(mstep%2===0) mtone(BASS[(mstep>>1)%BASS.length],0.34,'triangle',0.05); mstep++; }
   musicTimer=setTimeout(musicTick,235); }
 function startMusic(){ if(!musicTimer) musicTick(); }
-function updateMusicBtn(){ var b=document.getElementById('musicBtn'); if(b) b.innerHTML=(musicOn?'🎵 Musique':'🎵 Musique ✕'); }
+function updateMusicBtn(){ var b=document.getElementById('musicBtn'); if(b) b.innerHTML=(musicOn?'🎵':'🔕'); }
 function beepSpeak(t){ if(muted)return; var n=Math.min(14,Math.max(3,Math.round((t?t.length:8)/4)));
   for(var i=0;i<n;i++){ (function(k){ setTimeout(function(){ tone(400+(k%5)*70,0,.06,'square',.11); },k*105); })(i); } }
 var MASCOT=['Coucou Noham ! On va bien s\u2019amuser !','Choisis un jeu, je suis avec toi !',
@@ -1613,7 +1650,7 @@ function buildCatchCanvas(kind){
 
 (function init(){
   var fs=document.getElementById('fsBtn'), mb=document.getElementById('muteBtn');
-  (function(){ var t=document.querySelector('.title'); if(!t) return; var tm=null;
+  (function(){ var t=document.getElementById('homeTitle'); if(!t) return; var tm=null;
     function st(){ tm=setTimeout(function(){ runDiag(); }, 1500); }
     function cl(){ if(tm){ clearTimeout(tm); tm=null; } }
     t.addEventListener('touchstart',st,false); t.addEventListener('touchend',cl,false); t.addEventListener('touchmove',cl,false);
@@ -1627,7 +1664,11 @@ function buildCatchCanvas(kind){
   var mf=document.getElementById('mascot'); if(mf) mf.onclick=mascotGreet;
   startMusic();
   renderBadges();
+  renderHubs();
+  var _hst=document.getElementById('homeStars'); if(_hst)_hst.innerHTML=stars;
+  var _sb=document.getElementById('starBtn'); if(_sb)_sb.onclick=showRewards;
   try{ window.addEventListener('keydown',globalKbd,false); }catch(e){}
+  try{ window.addEventListener('keydown',menuKbd,false); }catch(e){}
 })();
 </script>
 </body>
