@@ -1273,11 +1273,11 @@ function buildRunnerCanvas(kind){
   var txt=isMoto?'C\u2019est parti \u00e0 moto ! Touche la route \u00e0 gauche ou \u00e0 droite pour changer de voie, attrape les \u00e9toiles et \u00e9vite les obstacles.'
                 :'C\u2019est parti en voiture ! Touche la route \u00e0 gauche ou \u00e0 droite pour changer de voie, attrape les pi\u00e8ces et \u00e9vite les obstacles.';
   area.innerHTML='<div class="instruction" id="ins">\ud83d\udd0a '+(isMoto?'\ud83c\udfcd\ufe0f Attrape les \u2b50 !':'\ud83c\udfce\ufe0f Attrape les \ud83e\ude99 !')+'</div>'
-    +'<div id="cvwrap" style="position:relative;width:96vmin;max-width:150vmin;height:58vmin;margin:0.4vmin auto;border-radius:3vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(0,0,0,.18)"><canvas id="rcv" style="display:block;width:100%;height:100%"></canvas></div>'
+    +'<div id="cvwrap" style="position:relative;width:94%;height:60vh;margin:0.3vh auto;border-radius:3vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(0,0,0,.18)"><canvas id="rcv" style="display:block;width:100%;height:100%"></canvas></div>'
     +'<div class="controls" style="margin-top:0.6vmin"><button class="ctrlbtn" id="bl" style="width:34vmin">\u25c0</button><button class="ctrlbtn" id="br" style="width:34vmin">\u25b6</button></div>';
   var cv=document.getElementById('rcv'); var W=cv.clientWidth||300, H=cv.clientHeight||200;
   cv.width=W; cv.height=H; var g=cv.getContext('2d');
-  var roadW=W*0.64, rx0=(W-roadW)/2, rx1=rx0+roadW;
+  var roadW=W*0.72, rx0=(W-roadW)/2, rx1=rx0+roadW;
   function laneX(i){ return rx0+roadW*(i+0.5)/3; }
   var lane=1, curX=laneX(1), sc=0, speed=H*0.012, frame=0, flash=0, score=0;
   // pools
@@ -1290,7 +1290,8 @@ function buildRunnerCanvas(kind){
   function star(cx,cy,r,rot){ g.beginPath(); for(var k=0;k<5;k++){ var a=rot+k*1.2566; var a2=a+0.6283;
     g.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r); g.lineTo(cx+Math.cos(a2)*r*0.45, cy+Math.sin(a2)*r*0.45); } g.closePath(); }
   function drawVehicle(x,y){
-    var w=roadW/3*0.52, hh=w*1.25;
+    var w=roadW/3*0.62, hh=w*1.3;
+      g.fillStyle='rgba(0,0,0,0.16)'; g.beginPath(); g.arc(x,y+hh*0.5,w*0.52,0,6.28); g.fill();
     if(isMoto){ // moto vue de dessus : 2 roues + corps + casque
       g.fillStyle='#222'; g.fillRect(x-w*0.12,y-hh*0.5,w*0.24,hh*0.5); g.fillRect(x-w*0.12,y+hh*0.1,w*0.24,hh*0.42);
       g.fillStyle='#1d7fe0'; rrect(x-w*0.28,y-hh*0.22,w*0.56,hh*0.5,w*0.12); g.fill();
@@ -1321,12 +1322,12 @@ function buildRunnerCanvas(kind){
     g.fillStyle='#ffd60a'; var o=(sc)%64;
     for(var d=1; d<3; d++){ var lx=rx0+roadW*d/3-3; for(var y=o-64; y<H; y+=64){ g.fillRect(lx,y,6,34); } }
     // items
-    for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; var ix=laneX(it.lane), iy=it.y, r=roadW/3*0.22;
+    for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; var ix=laneX(it.lane), iy=it.y, r=roadW/3*0.3;
       if(it.t===0){ // étoile / pièce
         if(isMoto){ g.fillStyle='#ffd60a'; g.strokeStyle='#b8860b'; g.lineWidth=2; star(ix,iy,r,sc*0.04+it.sp); g.fill(); g.stroke(); }
         else { g.fillStyle='#ffd60a'; g.beginPath(); g.arc(ix,iy,r,0,6.28); g.fill(); g.fillStyle='#b8860b'; g.font='bold '+(r)+'px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('\u20ac',ix,iy+1); }
       } else { // obstacle : plot rayé
-        g.fillStyle='#ff7a1a'; rrect(ix-r,iy-r,r*2,r*2,r*0.5); g.fill(); g.fillStyle='#fff'; g.fillRect(ix-r,iy-r*0.35,r*2,r*0.3); g.fillRect(ix-r,iy+r*0.1,r*2,r*0.3);
+        g.fillStyle='#ff7a1a'; rrect(ix-r,iy-r,r*2,r*2,r*0.5); g.fill(); g.lineWidth=2; g.strokeStyle='#7a2e00'; g.stroke(); g.fillStyle='#fff'; g.fillRect(ix-r,iy-r*0.35,r*2,r*0.3); g.fillRect(ix-r,iy+r*0.1,r*2,r*0.3);
       }
     }
     // véhicule (petit tremblement)
@@ -1350,10 +1351,10 @@ function buildRunnerCanvas(kind){
     if(frame%26===0) spawnItem();
     // update items
     for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; it.y+=speed;
-      if(!it.hit && it.y>vehY-roadW/3*0.3 && it.y<vehY+roadW/3*0.3 && it.lane===lane){
-        it.hit=true;
-        if(it.t===0){ score++; addStar(); sndGood(); burst(laneX(it.lane),it.y, isMoto?'#ffd60a':'#ffd60a'); it.a=false; continue; }
-        else { sndOops(); flash=12; if(speed>H*0.012) speed-=H*0.004; }
+      var winC=roadW/3*0.42, winO=roadW/3*0.24;
+      if(!it.hit && it.lane===lane){
+        if(it.t===0 && it.y>vehY-winC && it.y<vehY+winC){ it.hit=true; score++; addStar(); sndGood(); burst(laneX(it.lane),it.y,'#ffd60a'); it.a=false; continue; }
+        else if(it.t===1 && it.y>vehY-winO && it.y<vehY+winO){ it.hit=true; sndOops(); flash=12; if(speed>H*0.012) speed-=H*0.004; }
       }
       if(it.y>H+40){ it.a=false; it.hit=false; } }
     // reset hit flag quand recyclé
