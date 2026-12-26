@@ -1154,7 +1154,8 @@ function runDiag(){
     x.onerror=function(){ log('['+label+'] XHR err'); next(); }; x.send(); }catch(e){ log('['+label+'] throw '+e); next(); } }
   function go(){ dec(tinyWav(), function(ok,info){ log('[WAV-PCM] '+info);
     fetchDec('MP3','./test.mp3', function(){ fetchDec('AAC','./test.m4a', function(){ log('[DONE] Diagnostic terminé — touche Copier et envoie-moi le texte.'); }); }); }); }
-  if(a.state==='suspended'&&a.resume) a.resume().then(go,go); else go();
+  try{ if(a.state==='suspended'&&a.resume) a.resume(); }catch(e){}
+  go();
 }
 
 (function init(){
