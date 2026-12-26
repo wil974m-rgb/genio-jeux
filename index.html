@@ -26,9 +26,9 @@
            font-weight:bold; color:#b8860b; box-shadow:0 0.8vmin 0 #ffe08a; }
 
   #home { text-align:center; }
-  .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0; overflow-y:auto;
-               -webkit-overflow-scrolling:touch; text-align:center; padding:3vmin 1vmin 7vmin; }
-  .title { font-size:5.5vmin; color:#fff; text-shadow:0 0.6vmin 0 #6d5ac0; margin-bottom:0.5vmin; }
+  .home-wrap { position:absolute; top:0; left:0; right:0; bottom:0; overflow-y:auto; overflow-x:hidden;
+               -webkit-overflow-scrolling:touch; text-align:center; padding:1.2vmin 1vmin 6vmin; }
+  .title { font-size:4vmin; color:#fff; text-shadow:0 0.5vmin 0 #6d5ac0; margin-bottom:0.2vmin; cursor:pointer; }
   .cat-title { color:#fff; font-size:6.5vmin; font-weight:bold; text-shadow:0 0.4vmin 0 #6d5ac0; margin:2.2vmin 0 0.4vmin; }
   .menu { display:flex; justify-content:center; flex-wrap:wrap; max-width:96vw; }
   .card { width:40vmin; max-width:210px; min-width:130px; margin:1.2vmin; border:0; border-radius:3.5vmin;
@@ -36,7 +36,7 @@
           text-align:center; }
   .card:active { box-shadow:0 0.3vmin 0 rgba(0,0,0,.18); }
   .card .emoji { font-size:15vmin; line-height:1; }
-  .card .label { display:block; margin-top:1vmin; font-size:4.6vmin; font-weight:bold; line-height:1.1; }
+  .card .label { display:inline-block; margin-top:1vmin; font-size:4.4vmin; font-weight:800; line-height:1.1; background:rgba(20,24,48,0.42); border-radius:2vmin; padding:0.5vmin 1.4vmin; }
   .c1{background:linear-gradient(160deg,#ff8a5c,#ff5e7e)} .c2{background:linear-gradient(160deg,#4fd1c5,#2a9d8f)}
   .c3{background:linear-gradient(160deg,#c084fc,#7c3aed)} .c4{background:linear-gradient(160deg,#5b9dff,#2b5bd7)}
   .c5{background:linear-gradient(160deg,#ff6b6b,#c0392b)} .c6{background:linear-gradient(160deg,#f6c445,#e67e22)}
@@ -157,15 +157,16 @@
   .hero { position:absolute; left:14%; font-size:10vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
   .obs { position:absolute; font-size:8vmin; line-height:1; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
   .c17{background:linear-gradient(160deg,#2aa3ff,#0b5bbf)}
-  .hrow { margin:0.4vmin 0 1vmin; }
+  .hrow { margin:0.2vmin 0 0.5vmin; }
   .minibtn { border:0; border-radius:2vmin; background:rgba(255,255,255,.9); color:#2b2250; font-weight:bold;
              font-size:2.6vmin; padding:1vmin 2.4vmin; margin:0 0.6vmin; cursor:pointer; box-shadow:0 0.6vmin 0 rgba(0,0,0,.15); }
-  .badges { color:#fff; font-size:3.6vmin; font-weight:bold; margin-bottom:0.5vmin; text-shadow:0 0.3vmin 0 #6d5ac0; }
+  .badges { color:#fff; font-size:3.2vmin; font-weight:bold; margin-bottom:0.2vmin; text-shadow:0 0.3vmin 0 #6d5ac0; }
+  .badges:empty { display:none; }
   .badge { opacity:0.25; margin:0 0.4vmin; } .badge.on { opacity:1; }
-  .mascot { margin:1.5vmin auto 0; max-width:88vmin; }
-  .bubble { display:inline-block; background:#fff; color:#2b2250; border-radius:3vmin; padding:1.2vmin 3vmin;
-            font-size:2.9vmin; font-weight:bold; box-shadow:0 0.8vmin 0 rgba(0,0,0,.15); max-width:82vmin; margin-bottom:0.8vmin; }
-  .face { font-size:12vmin; line-height:1; cursor:pointer; -webkit-animation:bob 1.4s ease-in-out infinite; animation:bob 1.4s ease-in-out infinite; }
+  .mascot { margin:0.3vmin auto 0; max-width:88vmin; }
+  .bubble { display:inline-block; background:#fff; color:#2b2250; border-radius:3vmin; padding:0.8vmin 2.4vmin;
+            font-size:2.9vmin; font-weight:bold; box-shadow:0 0.6vmin 0 rgba(0,0,0,.15); max-width:82vmin; margin-bottom:0.4vmin; }
+  .face { font-size:7vmin; line-height:1; cursor:pointer; -webkit-animation:bob 1.4s ease-in-out infinite; animation:bob 1.4s ease-in-out infinite; }
   .plus1 { position:fixed; font-size:4.2vmin; font-weight:bold; color:#ffd60a; text-shadow:0 0.3vmin 0 #b8860b; z-index:60; pointer-events:none;
            -webkit-animation:rise .9s ease-out forwards; animation:rise .9s ease-out forwards; }
   @keyframes rise { from{transform:translateY(0);opacity:1} to{transform:translateY(-10vmin);opacity:0} }
@@ -336,7 +337,6 @@
       <button class="minibtn" id="fsBtn">⛶ Plein écran</button>
       <button class="minibtn" id="muteBtn">🔈 Son</button>
       <button class="minibtn" id="musicBtn">🎵 Musique</button>
-      <button class="minibtn" id="testBtn" style="opacity:.6">🔧 Test</button>
     </div>
     <div id="badges" class="badges"></div>
     <div class="mascot">
@@ -1267,7 +1267,12 @@ function runDiag(){
 
 (function init(){
   var fs=document.getElementById('fsBtn'), mb=document.getElementById('muteBtn');
-  var tb=document.getElementById('testBtn'); if(tb) tb.onclick=runDiag;
+  (function(){ var t=document.querySelector('.title'); if(!t) return; var tm=null;
+    function st(){ tm=setTimeout(function(){ runDiag(); }, 1500); }
+    function cl(){ if(tm){ clearTimeout(tm); tm=null; } }
+    t.addEventListener('touchstart',st,false); t.addEventListener('touchend',cl,false); t.addEventListener('touchmove',cl,false);
+    t.addEventListener('mousedown',st,false); t.addEventListener('mouseup',cl,false); t.addEventListener('mouseleave',cl,false);
+  })();
   if(fs) fs.onclick=function(){ try{ var el=document.documentElement;
     if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }catch(e){} };
   if(mb){ updateMute(); mb.onclick=function(){ muted=!muted; try{localStorage.setItem('noham_muted',muted?'1':'0');}catch(e){} updateMute(); if(!muted) tone(660,0,.1,'triangle',.2); }; }
