@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Diag Genio MAX (ES5)</title>
+  <style>
+    body { font-family: monospace, sans-serif; background: #111; color: #eee; margin: 0; padding: 12px; font-size: 13px; }
+    h1 { font-size: 16px; margin: 0 0 10px; color: #8be9fd; }
+    .bar { margin-bottom: 12px; }
+    button { background: #2b4c7e; color: #fff; border: 1px solid #5677fc; padding: 10px 14px; font-size: 14px; margin-right: 8px; margin-bottom: 6px; border-radius: 4px; }
+    button:active { background: #1d3557; }
+    pre { background: #1b1b1b; border: 1px solid #333; padding: 10px; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+    .ok { color: #50fa7b; }
+    .warn { color: #ffb86c; }
+    .err { color: #ff5555; }
+  </style>
+</head>
+<body>
+  <h1>Diagnostic WebView &mdash; Genio MAX</h1>
+  <div class="bar">
+    <button id="btnUnlock" type="button">1. Debloquer Audio &amp; Lancer Tests</button>
+    <button id="btnCopy" type="button">Copier rapport</button>
+  </div>
+  <pre id="out">En attente du toucher utilisateur...</pre>
+
+  <script>
+  (function () {
+    // URLs relatives (meme origine) vers de vrais fichiers MP3 / AAC de test
+    var TEST_MEDIA = {
+      mp3Url: "./test.mp3",
+      aacUrl: "./test.m4a"
+    };
+
+    var lines = [];
+    var audioCtx = null;
+    var glCtxLostCount = 0;
+
+    function log(tag, msg, cls) {
+      var prefix = tag ? ("[" + tag + "] ") : "";
+      lines.push({ text: prefix + msg, cls: cls || "" });
+      render();
+    }
+
+    function render() {
+      var out = document.getElementById("out");
+      var html = "";
+      var i;
+      for (i = 0; i < lines.length; i++) {
+        var c = lines[i].cls ? (' class="' + lines[i].cls + '"') : "";
+        html += "<span" + c + ">" + escapeHtml(lines[i].text) + "</span>\n";
+      }
+      out.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function getAudioContextCtor() {
+      return window.AudioContext || window.webkitAudioContext || null;
+    }
+
+    // Genere un petit WAV PCM 16-bit mono 16 kHz pour tester decodeAudioData sans dependance externe
+    function buildTinyWavArrayBuffer() {
+      var sampleRate = 16000;
+      var numSamples = 4000;
+      var dataSize = numSamples * 2;
+      var buf = new ArrayBuffer(44 + dataSize);
+      var view = new DataView(buf);
+
+      function writeStr(offset, str) {
+        for (var i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      for (var i = 0; i < numSamples; i++) {
+        var val = 0;
+        if (i < 1000) {
+          val = Math.round(Math.sin(2 * Math.PI * 440 * (i / sampleRate)) * 1200);
+        }
+        view.setInt16(44 + i * 2, val, true);
+      }
+      return buf;
+    }
+
+    function decodeBufferCompat(ctx, arrayBuffer, done) {
+      var called = false;
+      function finish(ok, info) {
+        if (called) return;
+        called = true;
+        done(ok, info);
+      }
+
+      try {
+        var ret = ctx.decodeAudioData(
+          arrayBuffer,
+          function (decoded) {
+            var dur = decoded && decoded.duration ? decoded.duration.toFixed(3) : "?";
+            var ch = decoded && decoded.numberOfChannels ? decoded.numberOfChannels : "?";
+            finish(true, "OK (dur=" + dur + "s, ch=" + ch + ")");
+          },
+          function (err) {
+            finish(false, "FAIL callback: " + (err && err.message ? err.message : String(err)));
+          }
+        );
+        if (ret && typeof ret.then === "function") {
+          ret.then(
+            function (decoded) {
+              var dur = decoded && decoded.duration ? decoded.duration.toFixed(3) : "?";
+              finish(true, "OK promise (dur=" + dur + "s)");
+            },
+            function (err) {
+              finish(false, "FAIL promise: " + (err && err.message ? err.message : String(err)));
+            }
+          );
+        }
+      } catch (e) {
+        finish(false, "THROW: " + (e && e.message ? e.message : String(e)));
+      }
+    }
+
+    function fetchAndDecode(label, url, ctx, next) {
+      if (!url) {
+        log(label, "SKIP (aucune URL configuree)", "warn");
+        return next();
+      }
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "arraybuffer";
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+            log(label, "Fetched " + xhr.response.byteLength + " bytes, decodage...");
+            decodeBufferCompat(ctx, xhr.response, function (ok, info) {
+              log(label, info, ok ? "ok" : "err");
+              next();
+            });
+          } else {
+            log(label, "HTTP " + xhr.status, "err");
+            next();
+          }
+        };
+        xhr.onerror = function () {
+          log(label, "XHR error", "err");
+          next();
+        };
+        xhr.send();
+      } catch (e) {
+        log(label, "XHR throw: " + e.message, "err");
+        next();
+      }
+    }
+
+    function testSpeech() {
+      if (!("speechSynthesis" in window) || !window.speechSynthesis) {
+        log("TTS", "speechSynthesis absent", "err");
+        return;
+      }
+      var voices = [];
+      try {
+        voices = window.speechSynthesis.getVoices() || [];
+      } catch (e) {
+        log("TTS", "getVoices throw: " + e.message, "err");
+        return;
+      }
+      log("TTS", "voices count=" + voices.length, voices.length ? "ok" : "warn");
+      var maxShow = Math.min(voices.length, 6);
+      for (var i = 0; i < maxShow; i++) {
+        log("TTS", " [" + i + "] " + voices[i].name + " (" + voices[i].lang + ")");
+      }
+    }
+
+    function testWebGL() {
+      var canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 64;
+
+      function tryCtx(names) {
+        for (var i = 0; i < names.length; i++) {
+          try {
+            var c = canvas.getContext(names[i]);
+            if (c) return { name: names[i], ctx: c };
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      var gl1 = tryCtx(["webgl", "experimental-webgl"]);
+      if (gl1) {
+        var r1 = gl1.ctx.getParameter(gl1.ctx.RENDERER);
+        log("GL1", "OK (" + gl1.name + ") renderer=" + r1, "ok");
+        canvas.addEventListener("webglcontextlost", function (ev) {
+          ev.preventDefault();
+          glCtxLostCount++;
+          log("GL-LOSS", "contextlost #" + glCtxLostCount, "warn");
+        }, false);
+        canvas.addEventListener("webglcontextrestored", function () {
+          log("GL-LOSS", "contextrestored", "ok");
+        }, false);
+        var extLose = gl1.ctx.getExtension("WEBGL_lose_context");
+        if (extLose) {
+          log("GL1", "WEBGL_lose_context dispo (test perte/restore dans 1.5s)");
+          setTimeout(function () {
+            extLose.loseContext();
+            setTimeout(function () {
+              extLose.restoreContext();
+            }, 600);
+          }, 1500);
+        }
+      } else {
+        log("GL1", "INDISPO", "err");
+      }
+
+      var gl2 = tryCtx(["webgl2"]);
+      if (gl2) {
+        var r2 = gl2.ctx.getParameter(gl2.ctx.RENDERER);
+        log("GL2", "OK renderer=" + r2, "ok");
+      } else {
+        log("GL2", "INDISPO", "warn");
+      }
+    }
+
+    function testStorage() {
+      try {
+        var k = "__genio_diag__";
+        window.localStorage.setItem(k, "1");
+        window.localStorage.removeItem(k);
+        log("LS", "OK (read/write)", "ok");
+      } catch (e) {
+        log("LS", "FAIL: " + (e && e.message ? e.message : String(e)), "err");
+      }
+
+      var idb = window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB;
+      if (!idb) {
+        log("IDB", "INDISPO", "err");
+      } else {
+        try {
+          var req = idb.open("__genio_diag_db__", 1);
+          req.onupgradeneeded = function (ev) {
+            var db = ev.target.result;
+            if (!db.objectStoreNames.contains("kv")) {
+              db.createObjectStore("kv");
+            }
+          };
+          req.onsuccess = function (ev) {
+            var db = ev.target.result;
+            log("IDB", "OPEN OK (v" + db.version + ")", "ok");
+            db.close();
+          };
+          req.onerror = function () {
+            log("IDB", "OPEN ERR", "err");
+          };
+        } catch (e) {
+          log("IDB", "THROW: " + e.message, "err");
+        }
+      }
+
+      if (navigator.storage && typeof navigator.storage.estimate === "function") {
+        navigator.storage.estimate().then(function (est) {
+          var q = est && typeof est.quota === "number" ? (est.quota / (1024 * 1024)).toFixed(1) + " MB" : "?";
+          var u = est && typeof est.usage === "number" ? (est.usage / (1024 * 1024)).toFixed(2) + " MB" : "?";
+          log("QUOTA", "usage=" + u + " / quota=" + q, "ok");
+        }, function () {
+          log("QUOTA", "estimate rejected", "warn");
+        });
+      } else {
+        log("QUOTA", "navigator.storage.estimate absent", "warn");
+      }
+    }
+
+    function runAll() {
+      lines = [];
+      log("ENV", "UA: " + navigator.userAgent);
+      log("ENV", "platform=" + navigator.platform + " lang=" + navigator.language + " dpr=" + (window.devicePixelRatio || 1));
+      log("ENV", "screen=" + screen.width + "x" + screen.height + " inner=" + window.innerWidth + "x" + window.innerHeight);
+
+      testSpeech();
+      testStorage();
+      testWebGL();
+
+      var Ctor = getAudioContextCtor();
+      if (!Ctor) {
+        log("AUDIO", "AudioContext absent", "err");
+        return;
+      }
+
+      if (!audioCtx) {
+        audioCtx = new Ctor();
+      }
+
+      function afterResume() {
+        log("AUDIO", "state=" + audioCtx.state + " sr=" + audioCtx.sampleRate, "ok");
+        var wavBuf = buildTinyWavArrayBuffer();
+        decodeBufferCompat(audioCtx, wavBuf, function (ok, info) {
+          log("WAV-PCM", info, ok ? "ok" : "err");
+          fetchAndDecode("MP3", TEST_MEDIA.mp3Url, audioCtx, function () {
+            fetchAndDecode("AAC", TEST_MEDIA.aacUrl, audioCtx, function () {
+              log("DONE", "Diagnostic termine.");
+            });
+          });
+        });
+      }
+
+      if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+        audioCtx.resume().then(afterResume, afterResume);
+      } else {
+        afterResume();
+      }
+    }
+
+    document.getElementById("btnUnlock").addEventListener("click", runAll, false);
+    document.getElementById("btnCopy").addEventListener("click", function () {
+      var text = "";
+      for (var i = 0; i < lines.length; i++) text += lines[i].text + "\n";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          log("CLIP", "Copie", "ok");
+        }, function () {
+          log("CLIP", "Echec copie (selection manuelle)", "warn");
+        });
+      } else {
+        log("CLIP", "Clipboard API absente (selection manuelle)", "warn");
+      }
+    }, false);
+  })();
+  </script>
+</body>
+</html>
