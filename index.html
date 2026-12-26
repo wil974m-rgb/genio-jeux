@@ -472,7 +472,7 @@ function encourage(){ sndOops(); say('Essaie encore !'); }
 
 /* ---- Navigation ---- */
 function stopLoops(){ if(loopTimer){ clearInterval(loopTimer); clearTimeout(loopTimer); loopTimer=null; }
-  if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } window._gameKeys=false; window._kbdFocus=-1; document.onkeydown=null; }
+  if(partyTimer){ clearInterval(partyTimer); clearTimeout(partyTimer); partyTimer=null; } window._gameKeys=false; window._kbdFocus=-1; document.onkeydown=null; document.onkeyup=null; }
 function show(id){ var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++)s[i].className='screen';
   document.getElementById(id).className='screen active'; }
 function goHome(){ stopLoops(); try{speechSynthesis.cancel();}catch(e){} show('home'); renderBadges(); mascotGreet(); }
@@ -491,7 +491,7 @@ function openGame(w){ stopLoops(); audio(); show('game');
   else if(w==='moto') buildRunnerCanvas('moto');
   else if(w==='voiture') buildRunnerCanvas('voiture');
   else if(w==='laby') buildLaby();
-  else if(w==='avion') buildFlyer();
+  else if(w==='avion') buildFlyerCanvas();
   else if(w==='jump') buildJump();
   else if(w==='noel') buildNoel();
   else if(w==='fete') buildFete();
@@ -1378,6 +1378,77 @@ function globalKbd(e){ if(window._gameKeys)return; var g=document.getElementById
   var k=e.keyCode||e.which; var b=_gbtns(); if(!b.length)return;
   if(k>=37&&k<=40){ window._kbdFocus=(window._kbdFocus<0?0:_nextBtn(b,window._kbdFocus,k)); _kbShow(b); if(e.preventDefault)e.preventDefault(); }
   else if(k===13||k===32){ if(window._kbdFocus>=0&&b[window._kbdFocus]) b[window._kbdFocus].click(); if(e.preventDefault)e.preventDefault(); } }
+/* ---- AVION Canvas : vol horizontal, esquive verticale (fl\u00e8ches haut/bas) ---- */
+function buildFlyerCanvas(){ window._gameKeys=true;
+  var area=document.getElementById('playArea');
+  var txt='En avion ! Appuie sur haut et bas pour attraper les \u00e9toiles et \u00e9viter les oiseaux.';
+  area.innerHTML='<div class="instruction" id="ins">\ud83d\udd0a \u2708\ufe0f Attrape les \u2b50, \u00e9vite les oiseaux !</div>'
+    +'<div id="cvwrap" style="position:relative;width:94%;height:60vh;margin:0.3vh auto;border-radius:3vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(0,0,0,.18)"><canvas id="rcv" style="display:block;width:100%;height:100%"></canvas></div>'
+    +'<div class="controls" style="margin-top:0.6vmin"><button class="ctrlbtn" id="bu" style="width:34vmin">\u25b2</button><button class="ctrlbtn" id="bd" style="width:34vmin">\u25bc</button></div>';
+  var cv=document.getElementById('rcv'); var W=cv.clientWidth||300, H=cv.clientHeight||200;
+  cv.width=W; cv.height=H; var g=cv.getContext('2d');
+  var sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#8fd3ff'); sky.addColorStop(1,'#e3f6ff');
+  var planeX=W*0.24, planeY=H*0.5, vy=0, speed=W*0.012, frame=0, flash=0, sc=0;
+  var clouds=[]; for(var i=0;i<4;i++) clouds.push({x:Math.random()*W, y:Math.random()*H*0.8, s:0.4+Math.random()*0.6, r:H*(0.05+Math.random()*0.05)});
+  var IT=[]; for(i=0;i<9;i++) IT.push({a:false,x:0,y:0,t:0,ph:0});
+  var PA=[]; for(i=0;i<30;i++) PA.push({a:false,x:0,y:0,vx:0,vy:0,l:0});
+  function spawn(){ var it=null; for(var k=0;k<IT.length;k++){ if(!IT[k].a){it=IT[k];break;} } if(!it)return;
+    it.a=true; it.hit=false; it.x=W+40; it.y=H*(0.12+Math.random()*0.76); it.t=(Math.random()<0.62?0:1); it.ph=Math.random()*6; }
+  function burst(x,y){ var n=0; for(var k=0;k<PA.length&&n<9;k++){ var p=PA[k]; if(p.a)continue; p.a=true; var an=Math.random()*6.28, s=W*(0.006+Math.random()*0.012); p.x=x;p.y=y;p.vx=Math.cos(an)*s;p.vy=Math.sin(an)*s;p.l=14; n++; } }
+  function rrect(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function star(cx,cy,r,rot){ g.beginPath(); for(var k=0;k<5;k++){ var a=rot+k*1.2566,a2=a+0.6283; g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); g.lineTo(cx+Math.cos(a2)*r*0.45,cy+Math.sin(a2)*r*0.45);} g.closePath(); }
+  function drawPlane(x,y){ var w=H*0.14;
+    g.fillStyle='rgba(0,0,0,0.12)'; g.beginPath(); g.arc(x,y+w*0.55,w*0.5,0,6.28); g.fill();
+    g.fillStyle='#e63946'; rrect(x-w*0.7,y-w*0.28,w*1.5,w*0.56,w*0.28); g.fill(); // fuselage
+    g.fillStyle='#c0182f'; g.beginPath(); g.moveTo(x-w*0.1,y); g.lineTo(x-w*0.6,y-w*0.6); g.lineTo(x+w*0.15,y); g.closePath(); g.fill(); // aile haute
+    g.beginPath(); g.moveTo(x-w*0.1,y); g.lineTo(x-w*0.6,y+w*0.6); g.lineTo(x+w*0.15,y); g.closePath(); g.fill();
+    g.fillStyle='#ffd60a'; g.beginPath(); g.moveTo(x-w*0.7,y-w*0.28); g.lineTo(x-w*1.0,y-w*0.5); g.lineTo(x-w*0.7,y+w*0.1); g.closePath(); g.fill(); // queue
+    g.fillStyle='#bfe8ff'; g.beginPath(); g.arc(x+w*0.45,y-w*0.02,w*0.2,0,6.28); g.fill(); // cockpit
+    g.fillStyle='#333'; g.fillRect(x+w*0.72,y-w*0.3,w*0.06,w*0.6); // h\u00e9lice
+  }
+  function render(){
+    g.fillStyle=sky; g.fillRect(0,0,W,H);
+    // nuages parallax
+    g.fillStyle='rgba(255,255,255,0.9)';
+    for(var k=0;k<clouds.length;k++){ var c=clouds[k]; g.beginPath(); g.arc(c.x,c.y,c.r,0,6.28); g.arc(c.x+c.r*0.9,c.y+c.r*0.1,c.r*0.8,0,6.28); g.arc(c.x-c.r*0.9,c.y+c.r*0.1,c.r*0.7,0,6.28); g.fill(); }
+    // items
+    for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; var r=H*0.06;
+      if(it.t===0){ g.fillStyle='#ffd60a'; g.strokeStyle='#b8860b'; g.lineWidth=2; star(it.x,it.y,r,frame*0.05+it.ph); g.fill(); g.stroke(); }
+      else { // oiseau
+        g.strokeStyle='#3a3a55'; g.lineWidth=4; var fl=Math.sin(frame*0.3+it.ph)*r*0.5; g.beginPath(); g.moveTo(it.x-r,it.y-fl); g.lineTo(it.x,it.y); g.lineTo(it.x+r,it.y-fl); g.stroke();
+        g.fillStyle='#5a5a7a'; g.beginPath(); g.arc(it.x,it.y+2,r*0.28,0,6.28); g.fill(); }
+    }
+    drawPlane(planeX, planeY+Math.sin(frame*0.3)*3);
+    for(var k=0;k<PA.length;k++){ var p=PA[k]; if(!p.a)continue; g.globalAlpha=Math.max(0,p.l/14); g.fillStyle='#ffd60a'; g.beginPath(); g.arc(p.x,p.y,4,0,6.28); g.fill(); } g.globalAlpha=1;
+    if(flash>0){ g.fillStyle='rgba(255,60,60,'+(flash/12*0.4)+')'; g.fillRect(0,0,W,H); }
+  }
+  function mv(d){ vy=d*H*0.03; }
+  document.getElementById('bu').onclick=function(){ planeY-=H*0.12; };
+  document.getElementById('bd').onclick=function(){ planeY+=H*0.12; };
+  cv.onclick=function(e){ var rect=cv.getBoundingClientRect(); var cy=(e.clientY-rect.top)/rect.height; if(cy<0.5) planeY-=H*0.14; else planeY+=H*0.14; };
+  var keyUp=false,keyDn=false;
+  document.onkeydown=function(e){ var k=e.keyCode||e.which; if(k===38){keyUp=true;e.preventDefault&&e.preventDefault();} else if(k===40){keyDn=true;e.preventDefault&&e.preventDefault();} };
+  document.onkeyup=function(e){ var k=e.keyCode||e.which; if(k===38)keyUp=false; else if(k===40)keyDn=false; };
+  document.getElementById('ins').onclick=function(){ say(txt); };
+  if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
+  function tick(){ frame++;
+    if(keyUp) planeY-=H*0.02; if(keyDn) planeY+=H*0.02;
+    if(planeY<H*0.08)planeY=H*0.08; if(planeY>H*0.92)planeY=H*0.92;
+    for(var k=0;k<clouds.length;k++){ var c=clouds[k]; c.x-=speed*c.s*0.6; if(c.x<-c.r*2){ c.x=W+c.r; c.y=Math.random()*H*0.8; } }
+    if(frame%24===0) spawn();
+    for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; it.x-=speed;
+      if(!it.hit && it.x<planeX+H*0.1 && it.x>planeX-H*0.1 && Math.abs(it.y-planeY)<H*0.1){
+        it.hit=true;
+        if(it.t===0){ addStar(); sndGood(); burst(it.x,it.y); it.a=false; continue; }
+        else { sndOops(); flash=12; }
+      }
+      if(it.x<-40){ it.a=false; it.hit=false; } }
+    for(var k=0;k<PA.length;k++){ var p=PA[k]; if(!p.a)continue; p.x+=p.vx; p.y+=p.vy; p.vy+=H*0.0012; p.l--; if(p.l<=0)p.a=false; }
+    if(flash>0)flash--;
+    render(); loopTimer=setTimeout(tick,33); }
+  render(); loopTimer=setTimeout(tick,33); say(txt);
+}
+
 (function init(){
   var fs=document.getElementById('fsBtn'), mb=document.getElementById('muteBtn');
   (function(){ var t=document.querySelector('.title'); if(!t) return; var tm=null;
