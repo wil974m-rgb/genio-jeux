@@ -1267,7 +1267,7 @@ function buildRunnerCanvas(kind){ window._gameKeys=true;
   cv.width=W; cv.height=H; var g=cv.getContext('2d');
   var roadW=W*0.72, rx0=(W-roadW)/2, rx1=rx0+roadW;
   function laneX(i){ return rx0+roadW*(i+0.5)/3; }
-  var lane=1, curX=laneX(1), sc=0, speed=H*0.02, frame=0, flash=0, score=0, last=0, sdist=0;
+  var lane=1, curX=laneX(1), sc=0, speed=H*0.03, frame=0, flash=0, score=0, last=0, sdist=0;
   // pools
   var IT=[], i; for(i=0;i<10;i++) IT.push({a:false,lane:0,y:0,t:0,sp:0});
   var PA=[]; for(i=0;i<36;i++) PA.push({a:false,x:0,y:0,vx:0,vy:0,l:0});
@@ -1334,14 +1334,14 @@ function buildRunnerCanvas(kind){ window._gameKeys=true;
   document.getElementById('ins').onclick=function(){ say(txt); };
   if(loopTimer){ clearTimeout(loopTimer); clearInterval(loopTimer); }
   function tick(){ frame++; var now=Date.now(); if(!last)last=now; var dt=(now-last)/33; if(dt>2.5)dt=2.5; if(dt<0.2)dt=0.2; last=now;
-    sc+=speed*dt; if(speed<H*0.045) speed+=H*0.0002*dt;
+    sc+=speed*dt; if(speed<H*0.0675) speed+=H*0.0003*dt;
     curX+=(laneX(lane)-curX)*Math.min(1,0.28*dt);
     sdist+=speed*dt; if(sdist>=H*0.42){ sdist=0; spawnItem(); }
     for(var k=0;k<IT.length;k++){ var it=IT[k]; if(!it.a)continue; it.y+=speed*dt;
       var winC=roadW/3*0.5, winO=roadW/3*0.26;
       if(!it.hit && it.lane===lane){
         if(it.t===0 && it.y>vehY-winC && it.y<vehY+winC){ it.hit=true; score++; addStar(); sndGood(); burst(laneX(it.lane),it.y,'#ffd60a'); it.a=false; continue; }
-        else if(it.t===1 && it.y>vehY-winO && it.y<vehY+winO){ it.hit=true; sndOops(); flash=12; if(speed>H*0.02) speed-=H*0.006; }
+        else if(it.t===1 && it.y>vehY-winO && it.y<vehY+winO){ it.hit=true; sndOops(); flash=12; if(speed>H*0.03) speed-=H*0.009; }
       }
       if(it.y>H+40){ it.a=false; it.hit=false; } }
     for(var k=0;k<PA.length;k++){ var p=PA[k]; if(!p.a)continue; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=H*0.0016*dt; p.l-=dt; if(p.l<=0)p.a=false; }
