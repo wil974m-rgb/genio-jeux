@@ -679,14 +679,20 @@ function buildRunner(hero,good,bad,txt){
 
 /* ---- PAIRES ---- */
 var MEMSET=['🐶','🐱','🦁','🐸','🐷','🐵','🐔','🦄','🐢','🐙'];
-function buildPaires(){
-  var pics=shuffle(MEMSET.slice()).slice(0,4); var cards=shuffle(pics.concat(pics));
+function buildPaires(){ window._gameKeys=false;
+  var MEMLVLS=[{p:3,c:3,s:17},{p:4,c:4,s:15},{p:6,c:4,s:14},{p:8,c:4,s:13}];
+  var lvl; try{ lvl=parseInt(localStorage.getItem('noham_memlvl')||'0',10)||0; }catch(e){ lvl=0; }
+  if(lvl<0)lvl=0; if(lvl>MEMLVLS.length-1)lvl=MEMLVLS.length-1;
+  var L=MEMLVLS[lvl], np=L.p, cols=L.c, sz=L.s;
+  var pics=shuffle(MEMSET.slice()).slice(0,np); var cards=shuffle(pics.concat(pics));
   var first=null, lock=false, found=0;
-  var h='<div class="instruction" id="ins">🔊 Retrouve les paires</div>';
-  for(var r=0;r<2;r++){ h+='<div class="memrow">';
-    for(var c=0;c<4;c++){ h+='<button class="memcard" data-e="'+cards[r*4+c]+'"></button>'; } h+='</div>'; }
-  var area=document.getElementById('playArea'); area.innerHTML=h;
   var txt='Retourne les cartes et retrouve les deux images pareilles.';
+  var h='<div class="instruction" id="ins">\ud83d\udd0a Niveau '+(lvl+1)+' \u2014 Retrouve les paires</div>';
+  var idx=0, rows=Math.ceil(cards.length/cols);
+  for(var r=0;r<rows;r++){ h+='<div class="memrow">';
+    for(var c=0;c<cols;c++){ if(idx<cards.length){ h+='<button class="memcard" data-e="'+cards[idx]+'" style="width:'+sz+'vmin;height:'+sz+'vmin;font-size:'+(sz*0.56).toFixed(1)+'vmin"></button>'; idx++; } }
+    h+='</div>'; }
+  var area=document.getElementById('playArea'); area.innerHTML=h;
   document.getElementById('ins').onclick=function(){ say(txt); };
   var els=area.getElementsByClassName('memcard');
   function reveal(b){ b.className='memcard up'; b.innerHTML=b.getAttribute('data-e'); }
@@ -697,7 +703,10 @@ function buildPaires(){
     if(!first){ first=this; return; }
     if(first.getAttribute('data-e')===this.getAttribute('data-e')){
       first.className='memcard done'; this.className='memcard done'; first=null; addStar(); sndGood(); found++;
-      if(found===4){ confetti(); say('Bravo !'); setTimeout(buildPaires,1700); } }
+      if(found===np){ confetti();
+        if(lvl<MEMLVLS.length-1){ try{ localStorage.setItem('noham_memlvl',(lvl+1)); }catch(e){} say('Bravo !'); }
+        else { try{ localStorage.setItem('noham_memlvl','0'); }catch(e){} say('Bravo Noham !'); }
+        setTimeout(buildPaires,1700); } }
     else { lock=true; var p=first,q=this; first=null; setTimeout(function(){ hide(p); hide(q); lock=false; },800); }
   }; }
   say(txt);
@@ -1183,33 +1192,39 @@ function renderBadges(){ var el=document.getElementById('badges'); if(!el) retur
   var defs=[[10,'🥉'],[25,'🥈'],[50,'🥇'],[100,'🏆'],[200,'👑']]; var h='⭐ '+stars+'   ';
   for(var i=0;i<defs.length;i++){ h+='<span class="badge'+(stars>=defs[i][0]?' on':'')+'">'+defs[i][1]+'</span>'; }
   el.innerHTML=h; }
-/* ===== MENU 2 NIVEAUX (hubs -> jeux) — refonte UX ===== */
+/* ===== MENU 2 NIVEAUX (hubs -> jeux) + Reprendre ===== */
 var CATS=[
  {n:'\ud83c\udfae Jouer', bg:'linear-gradient(160deg,#3bb0ff,#1d7fe0)', ic:'\ud83c\udfae', g:[['moto','\ud83c\udfcd\ufe0f','Moto'],['voiture','\ud83c\udfce\ufe0f','Voiture'],['avion','\u2708\ufe0f','Avion'],['jump','\ud83e\udd94','Aventure'],['taupe','\ud83d\udc2d','Taupe'],['laby','\ud83e\uddc0','Labyrinthe'],['ballons','\ud83c\udf88','Ballons'],['peche','\ud83d\udc20','P\u00eache'],['nourris','\ud83d\udc36','Nourris'],['puzzle','\ud83e\udde9','Puzzle'],['nes','\ud83c\udfae','NES']]},
  {n:'\ud83d\udcda Apprendre', bg:'linear-gradient(160deg,#ffb04d,#f0871d)', ic:'\ud83d\udcda', g:[['lettres','\ud83d\udd24','Lettres'],['chiffres','\ud83d\udd22','Chiffres'],['lecture','\ud83d\udcd6','Lecture'],['compter','\ud83e\uddee','Compter'],['couleurs','\ud83c\udfa8','Couleurs'],['formes','\ud83d\udd37','Formes'],['prenom','\ud83c\udd70\ufe0f','Mon pr\u00e9nom'],['syllabes','\ud83d\udde3\ufe0f','Syllabes'],['contraires','\u2194\ufe0f','Contraires'],['heure','\ud83d\udd50','L\u2019heure'],['domino','\ud83c\udfb2','Domino']]},
  {n:'\ud83c\udfa8 Cr\u00e9er', bg:'linear-gradient(160deg,#ff8fc3,#e24e94)', ic:'\ud83c\udfa8', g:[['coloriage','\ud83d\udd8d\ufe0f','Coloriage'],['dessin','\u270f\ufe0f','Dessin']]},
- {n:'\ud83d\udd0e D\u00e9couvrir', bg:'linear-gradient(160deg,#54d17a,#2f9d4f)', ic:'\ud83d\udd0e', g:[['animaux','\ud83d\udc36','Animaux'],['metiers','\ud83d\ude92','M\u00e9tiers'],['paires','\ud83e\udde9','Paires'],['piano','\ud83c\udfb9','Piano']]},
+ {n:'\ud83d\udd0e D\u00e9couvrir', bg:'linear-gradient(160deg,#54d17a,#2f9d4f)', ic:'\ud83d\udd0e', g:[['animaux','\ud83d\udc36','Animaux'],['metiers','\ud83d\ude92','M\u00e9tiers'],['paires','\ud83e\udde0','Memory'],['piano','\ud83c\udfb9','Piano']]},
  {n:'\ud83c\udf84 F\u00eate', bg:'linear-gradient(160deg,#ff8a8a,#e63946)', ic:'\ud83c\udf84', g:[['noel','\ud83c\udf85','No\u00ebl'],['fete','\ud83c\udf89','F\u00eate']]}
 ];
-var _catIdx=-1,_page=0,PER=6,_menuView='hub',_menuFocus=-1;
-function launchGame(slug){ if(slug==='nes'){ location.href='nes.html'; return; } openGame(slug); }
+var _catIdx=-1,_page=0,PER=6,_menuView='hub',_menuFocus=-1,_curGames=[],_curName='';
+function gameInfo(slug){ for(var i=0;i<CATS.length;i++){ for(var j=0;j<CATS[i].g.length;j++){ if(CATS[i].g[j][0]===slug) return CATS[i].g[j]; } } return null; }
+function getRecent(){ try{ return JSON.parse(localStorage.getItem('noham_recent')||'[]'); }catch(e){ return []; } }
+function recordRecent(slug){ var a=getRecent(); a=a.filter(function(x){return x!==slug;}); a.unshift(slug); a=a.slice(0,6); try{ localStorage.setItem('noham_recent',JSON.stringify(a)); }catch(e){} }
+function repriseList(){ var a=getRecent(),out=[]; for(var i=0;i<a.length;i++){ var g=gameInfo(a[i]); if(g)out.push(g); } return out; }
+function launchGame(slug){ recordRecent(slug); if(slug==='nes'){ location.href='nes.html'; return; } openGame(slug); }
 function renderHubs(){ var el=document.getElementById('hubGrid'); if(!el)return; var h='';
+  if(repriseList().length){ h+='<button class="hubtile" data-r="1" style="background:linear-gradient(160deg,#b78bff,#7a4fd0)"><span class="hemoji">\u23ef\ufe0f</span><span class="hlabel">Reprendre</span></button>'; }
   for(var i=0;i<CATS.length;i++){ h+='<button class="hubtile" data-i="'+i+'" style="background:'+CATS[i].bg+'"><span class="hemoji">'+CATS[i].ic+'</span><span class="hlabel">'+CATS[i].n.replace(/^\S+\s/,'')+'</span></button>'; }
   el.innerHTML=h; var b=el.getElementsByClassName('hubtile');
-  for(var k=0;k<b.length;k++){ b[k].onclick=function(){ openCat(parseInt(this.getAttribute('data-i'),10)); }; } }
+  for(var k=0;k<b.length;k++){ b[k].onclick=function(){ if(this.getAttribute('data-r')){ openReprise(); } else { openCat(parseInt(this.getAttribute('data-i'),10)); } }; } }
 function menuSetView(v){ var a=document.getElementById('catHome'),c=document.getElementById('catView'); if(a)a.style.display=(v==='hub'?'':'none'); if(c)c.style.display=(v==='cat'?'':'none'); _menuView=v; }
-function openCat(i){ _catIdx=i; _page=0; var cn=document.getElementById('catName'); if(cn)cn.innerHTML=CATS[i].n; menuSetView('cat'); renderGames(); _menuFocus=-1; try{tone(560,0,.08,'square',.12);}catch(e){} }
-function renderGames(){ if(_catIdx<0)return; var c=CATS[_catIdx],el=document.getElementById('gameGrid'); if(!el)return;
-  var start=_page*PER,items=c.g.slice(start,start+PER),h='';
+function openCat(i){ _catIdx=i; _curGames=CATS[i].g; _curName=CATS[i].n; _page=0; var cn=document.getElementById('catName'); if(cn)cn.innerHTML=_curName; menuSetView('cat'); renderGames(); _menuFocus=-1; try{tone(560,0,.08,'square',.12);}catch(e){} }
+function openReprise(){ _catIdx=-2; _curGames=repriseList(); _curName='\u23ef\ufe0f Reprendre'; _page=0; var cn=document.getElementById('catName'); if(cn)cn.innerHTML=_curName; menuSetView('cat'); renderGames(); _menuFocus=-1; try{tone(560,0,.08,'square',.12);}catch(e){} }
+function renderGames(){ var el=document.getElementById('gameGrid'); if(!el)return;
+  var start=_page*PER,items=_curGames.slice(start,start+PER),h='';
   for(var i=0;i<items.length;i++){ h+='<button class="card" data-s="'+items[i][0]+'"><span class="emoji">'+items[i][1]+'</span><span class="label">'+items[i][2]+'</span></button>'; }
   el.innerHTML=h; var b=el.getElementsByClassName('card');
   for(var k=0;k<b.length;k++){ b[k].onclick=function(){ launchGame(this.getAttribute('data-s')); }; }
-  var pages=Math.ceil(c.g.length/PER),pg=document.getElementById('pager');
+  var pages=Math.ceil(_curGames.length/PER),pg=document.getElementById('pager');
   if(pg){ if(pages>1){ pg.innerHTML='<button id="pgp">\u25c0</button><span>'+(_page+1)+'/'+pages+'</span><button id="pgn">\u25b6</button>';
       var pp=document.getElementById('pgp'),pn=document.getElementById('pgn'); pp.disabled=(_page===0); pn.disabled=(_page>=pages-1);
       pp.onclick=function(){ if(_page>0){_page--;renderGames();_menuFocus=-1;} }; pn.onclick=function(){ if(_page<pages-1){_page++;renderGames();_menuFocus=-1;} };
     } else pg.innerHTML=''; } }
-function menuHome(){ menuSetView('hub'); _menuFocus=-1; }
+function menuHome(){ renderHubs(); menuSetView('hub'); _menuFocus=-1; }
 function _menuTiles(){ var el=document.getElementById(_menuView==='hub'?'hubGrid':'gameGrid'); if(!el)return[]; return el.getElementsByClassName(_menuView==='hub'?'hubtile':'card'); }
 function _menuPaint(){ var t=_menuTiles(); for(var i=0;i<t.length;i++){ t[i].className=t[i].className.replace(' kbdf',''); } if(_menuFocus>=0&&t[_menuFocus]) t[_menuFocus].className+=' kbdf'; }
 function menuKbd(e){ var hs=document.getElementById('home'); if(!hs||hs.className.indexOf('active')<0)return;
@@ -1219,7 +1234,7 @@ function menuKbd(e){ var hs=document.getElementById('home'); if(!hs||hs.classNam
   if(k===8||k===27){ if(_menuView==='cat'){ menuHome(); if(e.preventDefault)e.preventDefault(); } return; }
   if(!t.length)return;
   if(_menuFocus<0){ if(k>=37&&k<=40){ _menuFocus=0; _menuPaint(); if(e.preventDefault)e.preventDefault(); } return; }
-  if(k===39){ if(_menuFocus<t.length-1){ _menuFocus++; } else if(_menuView==='cat'){ var pg=Math.ceil(CATS[_catIdx].g.length/PER); if(_page<pg-1){ _page++; renderGames(); _menuFocus=0; _menuPaint(); if(e.preventDefault)e.preventDefault(); return; } } _menuPaint(); if(e.preventDefault)e.preventDefault(); }
+  if(k===39){ if(_menuFocus<t.length-1){ _menuFocus++; } else if(_menuView==='cat'){ var pg=Math.ceil(_curGames.length/PER); if(_page<pg-1){ _page++; renderGames(); _menuFocus=0; _menuPaint(); if(e.preventDefault)e.preventDefault(); return; } } _menuPaint(); if(e.preventDefault)e.preventDefault(); }
   else if(k===37){ if(_menuFocus>0){ _menuFocus--; } else if(_menuView==='cat'&&_page>0){ _page--; renderGames(); _menuFocus=0; } _menuPaint(); if(e.preventDefault)e.preventDefault(); }
   else if(k===40){ if(_menuFocus+cols<t.length){ _menuFocus+=cols; _menuPaint(); if(e.preventDefault)e.preventDefault(); } }
   else if(k===38){ if(_menuFocus-cols>=0){ _menuFocus-=cols; _menuPaint(); if(e.preventDefault)e.preventDefault(); } }
